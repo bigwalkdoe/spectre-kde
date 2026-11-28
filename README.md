@@ -20,23 +20,6 @@
   <sub><code>top menu bar · floating dock · clean desktop · reversible config · native Plasma scripting</code></sub>
 </p>
 
----
-
-```text
-┌──────────────────────────────────────────────────────────────────────────────┐
-│  Global Menu      ▍▍▍ Pager        ↓↑  Wi-Fi  🔊  🔋  19:32                │
-├──────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│                                CLEAN DESKTOP                                 │
-│                         (no icons, native containment)                       │
-│                                                                              │
-│                    ╭────────────────────────────────────╮                    │
-│                    │     ●  ●  ●  ●  ●  ●  ●   🗑  │                    │
-│                    ╰────────────────────────────────────╯                    │
-│                         centered, fit-to-content dock                        │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
-
 ## Contents
 
 - [What spectre-kde is](#what-spectre-kde-is)
