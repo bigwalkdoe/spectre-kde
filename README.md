@@ -16,10 +16,6 @@
   <a href="https://github.com/bigwalkdoe/spectre-kde/actions/workflows/authorship-check.yml"><img alt="Authorship workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-kde/authorship-check.yml?branch=main&style=flat-square&label=authorship"></a>
 </p>
 
-<p align="center">
-  <sub><code>top menu bar · floating dock · clean desktop · reversible config · native Plasma scripting</code></sub>
-</p>
-
 ## Contents
 
 - [What spectre-kde is](#what-spectre-kde-is)
