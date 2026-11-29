@@ -16,6 +16,15 @@
   <a href="https://github.com/bigwalkdoe/spectre-kde/actions/workflows/authorship-check.yml"><img alt="Authorship workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-kde/authorship-check.yml?branch=main&style=flat-square&label=authorship"></a>
 </p>
 
+## Screenshots
+
+A selection of captured states from `screenshots/` (see [`screenshots/README.md`](screenshots/README.md) for more):
+
+| | |
+|---|---|
+| <img src="screenshots/desktop-dual-20260924.png" alt="Dual desktop layout" width="100%"> | <img src="screenshots/desktop-after-apply.png" alt="Desktop after apply" width="100%"> |
+| <img src="screenshots/desktop-latest.png" alt="Desktop layout (latest)" width="100%"> | <img src="screenshots/baseline-check.png" alt="Baseline check" width="100%"> |
+
 ## Contents
 
 - [What spectre-kde is](#what-spectre-kde-is)
@@ -55,15 +64,6 @@ The project is built around a simple contract:
 | **Operations** | Interactive menu, doctor/health/system-check, apply/quick-update, backup/rollback/reset/sync/status/detect flows |
 | **Profiles** | Profile export/import and presets (e.g. `profiles/dev`) for repeatable setups |
 | **Testing** | `scripts/run-tests.sh` runs all `scripts/test-*.sh` suites with stubbed KDE tools in temp dirs (no live Plasma session required) |
-
-## Screenshots
-
-A selection of captured states from `screenshots/` (see [`screenshots/README.md`](screenshots/README.md) for more):
-
-| | |
-|---|---|
-| <img src="screenshots/desktop-dual-20260924.png" alt="Dual desktop layout" width="100%"> | <img src="screenshots/desktop-after-apply.png" alt="Desktop after apply" width="100%"> |
-| <img src="screenshots/desktop-latest.png" alt="Desktop layout (latest)" width="100%"> | <img src="screenshots/baseline-check.png" alt="Baseline check" width="100%"> |
 
 ## Quick start
 
