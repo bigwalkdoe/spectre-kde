@@ -18,7 +18,7 @@ NC='\033[0m'
 show_header() {
     clear
     echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════════════════════════╗${NC}"
-    echo -e "${BOLD}${CYAN}║                    SPECTRE-KDE MANAGER                       ║${NC}"
+    echo -e "${BOLD}${CYAN}║                    SPECTRE-DESKTOP MANAGER                       ║${NC}"
     echo -e "${BOLD}${CYAN}║        macOS-inspired KDE Plasma Configuration               ║${NC}"
     echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════════════════════════╝${NC}"
     echo ""

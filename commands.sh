@@ -10,7 +10,7 @@ YELLOW='\033[1;33m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-echo -e "${BOLD}${CYAN}SPECTRE-KDE COMMAND REFERENCE${NC}"
+echo -e "${BOLD}${CYAN}SPECTRE-DESKTOP COMMAND REFERENCE${NC}"
 echo "==============================="
 echo ""
 

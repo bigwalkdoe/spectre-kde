@@ -14,7 +14,7 @@ NC='\033[0m'
 
 clear
 echo -e "${BOLD}${CYAN}╔═══════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║                      WELCOME TO SPECTRE-KDE                       ║${NC}"
+echo -e "${BOLD}${CYAN}║                      WELCOME TO SPECTRE-DESKTOP                       ║${NC}"
 echo -e "${BOLD}${CYAN}║           macOS-inspired KDE Plasma Configuration                  ║${NC}"
 echo -e "${BOLD}${CYAN}╚═══════════════════════════════════════════════════════════════════╝${NC}"
 echo ""

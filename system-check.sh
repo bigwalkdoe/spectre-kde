@@ -12,7 +12,7 @@ BOLD='\033[1m'
 NC='\033[0m'
 
 echo -e "${BOLD}${CYAN}╔═══════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║                      SPECTRE-KDE SYSTEM CHECK                     ║${NC}"
+echo -e "${BOLD}${CYAN}║                      SPECTRE-DESKTOP SYSTEM CHECK                     ║${NC}"
 echo -e "${BOLD}${CYAN}╚═══════════════════════════════════════════════════════════════════╝${NC}"
 echo ""
 

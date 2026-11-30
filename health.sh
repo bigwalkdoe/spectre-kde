@@ -14,7 +14,7 @@ NC='\033[0m'
 
 clear
 echo -e "${BOLD}${CYAN}╔═══════════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║                    SPECTRE-KDE HEALTH DASHBOARD                   ║${NC}"
+echo -e "${BOLD}${CYAN}║                    SPECTRE-DESKTOP HEALTH DASHBOARD                   ║${NC}"
 echo -e "${BOLD}${CYAN}╚═══════════════════════════════════════════════════════════════════╝${NC}"
 echo -e "${CYAN}Generated: $(date)${NC}"
 echo ""
