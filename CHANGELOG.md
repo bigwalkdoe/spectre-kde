@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Plasmashell management (restart, session detection)
   - Logging helpers with colors
 - New test suite: `scripts/test-lib-plasma.sh` for the shared library
+- `scripts/manage-gnome.sh`: standardize a GNOME session to the spectre-kde baseline
+  - `status` / `apply` / `check` (drift detection) / `baseline` / `extensions` / `autostart` / `flatpak` / `wallpaper`
+  - Scopes KDE-only autostart entries (`kalendarac`, `unifiedpush`, `xwaylandvideobridge`) to Plasma via `NotShowIn=GNOME`, so Plasma is untouched
+  - Mirrors the theme and cursor into `$HOME` and sets Flatpak overrides (Flatpak refuses to share paths under `/usr`)
+  - `--dry-run` support; idempotent
+- `scripts/test-manage-gnome.sh`: stubs `gsettings` and `flatpak`, runs entirely in a temp `$HOME`
 
 ### Changed
 - **Refactored**: `scripts/enforce-dock-view-settings.sh` now uses shared library for dock panel detection

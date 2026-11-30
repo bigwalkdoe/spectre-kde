@@ -1,0 +1,354 @@
+#!/usr/bin/env bash
+# spectre-kde -- scripts/manage-gnome.sh
+# Standardize a GNOME session to the spectre-kde baseline.
+#
+# Scope: GNOME only. Plasma configuration is never touched. KDE-only autostart
+# entries are merely scoped out of GNOME (NotShowIn=GNOME) so Plasma keeps them.
+#
+# Commands:
+#   status       show current values vs the baseline (default)
+#   apply        apply the full baseline (idempotent)
+#   check        exit non-zero on drift, change nothing
+#   baseline     apply the gsettings baseline only
+#   extensions   enable the curated GNOME Shell extension set
+#   autostart    scope KDE-only autostart entries to Plasma
+#   flatpak      mirror theme/cursor into $HOME and set Flatpak overrides
+#   wallpaper    install the vendored wallpaper and set it
+#
+# Environment:
+#   DRY_RUN=1        print actions without changing anything
+#   AUTOSTART_DIR=   system autostart dir (default /etc/xdg/autostart)
+set -euo pipefail
+
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; RED='\033[0;31m'; NC='\033[0m'
+log_info() { echo -e "${BLUE}[INFO]${NC} $*"; }
+log_ok()   { echo -e "${GREEN}[OK]${NC}   $*"; }
+log_warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
+log_err()  { echo -e "${RED}[ERR]${NC}  $*" >&2; }
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+DRY_RUN="${DRY_RUN:-0}"
+AUTOSTART_DIR="${AUTOSTART_DIR:-/etc/xdg/autostart}"
+
+WALLPAPER_NAME="wavy_lines_v02_5120x2880.png"
+WALLPAPER_SRC="$ROOT/assets/wallpapers/$WALLPAPER_NAME"
+WALLPAPER_DIR="$HOME/.local/share/backgrounds/spectre-kde"
+
+# --- Baseline ---------------------------------------------------------------
+# schema|key|value. Keep in sync with README's GNOME section.
+BASELINE=(
+"org.gnome.desktop.interface|gtk-theme|Orchis-Dark"
+"org.gnome.desktop.interface|icon-theme|FairyWren_Dark"
+"org.gnome.desktop.interface|cursor-theme|Bibata-Modern-Ice"
+"org.gnome.desktop.interface|cursor-size|24"
+"org.gnome.desktop.interface|font-name|Noto Sans 10"
+"org.gnome.desktop.interface|document-font-name|Noto Sans 10"
+"org.gnome.desktop.interface|monospace-font-name|Noto Sans Mono 10"
+"org.gnome.desktop.interface|color-scheme|prefer-dark"
+"org.gnome.desktop.interface|clock-show-date|true"
+"org.gnome.desktop.interface|clock-show-weekday|true"
+"org.gnome.desktop.interface|show-battery-percentage|true"
+"org.gnome.desktop.interface|enable-hot-corners|false"
+"org.gnome.desktop.wm.preferences|button-layout|icon:minimize,maximize,close"
+"org.gnome.shell.extensions.user-theme|name|Orchis-Dark"
+)
+
+# Curated set. Entries that are not installed are still written to the gsettings
+# list; gnome-shell ignores unknown UUIDs, and this keeps the baseline exact.
+GNOME_EXTENSIONS=(
+"appindicatorsupport@rgcjonas.gmail.com"
+"arcmenu@arcmenu.com"
+"auto-move-windows@gnome-shell-extensions.gcampax.github.com"
+"blur-my-shell@aunetx"
+"caffeine@patapon.info"
+"copyous@boerdereinar.dev"
+"dash-to-dock@micxgx.gmail.com"
+"docker@stickman_0x00.com"
+"gsconnect@andyholmes.github.io"
+"just-perfection-desktop@just-perfection"
+"launch-new-instance@gnome-shell-extensions.gcampax.github.com"
+"logomenu@aryan_k"
+"system-monitor@gnome-shell-extensions.gcampax.github.com"
+"tiling-assistant@leleat-on-github"
+"user-theme@gnome-shell-extensions.gcampax.github.com"
+)
+
+# KDE-only helpers that should not start inside a GNOME session.
+PLASMA_ONLY_AUTOSTART=(
+"org.kde.kalendarac"
+"org.kde.kunifiedpush-distributor"
+"org.kde.xwaylandvideobridge"
+)
+
+# --- Helpers ----------------------------------------------------------------
+gget()  { gsettings get "$1" "$2" 2>/dev/null || true; }
+gnorm() { printf '%s' "$1" | sed -e "s/^'//" -e "s/'$//"; }
+
+find_theme() {
+    local name="$1" dir
+    for dir in "$HOME/.local/share/themes" "$HOME/.themes" /usr/share/themes; do
+        [ -d "$dir/$name" ] && { printf '%s\n' "$dir/$name"; return 0; }
+    done
+    return 1
+}
+
+find_icon() {
+    local name="$1" dir
+    for dir in "$HOME/.local/share/icons" "$HOME/.icons" /usr/share/icons; do
+        [ -d "$dir/$name" ] && { printf '%s\n' "$dir/$name"; return 0; }
+    done
+    return 1
+}
+
+# --- Commands ---------------------------------------------------------------
+apply_baseline() {
+    local spec schema key want
+    for spec in "${BASELINE[@]}"; do
+        IFS='|' read -r schema key want <<< "$spec"
+        if [ "$DRY_RUN" = 1 ]; then
+            echo "would set ${schema} ${key} = ${want}"
+            continue
+        fi
+        if gsettings set "$schema" "$key" "$want" 2>/dev/null; then
+            log_ok "${key} = ${want}"
+        else
+            log_warn "skipped ${schema} ${key} (schema or key unavailable)"
+        fi
+    done
+}
+
+status_baseline() {
+    local spec schema key want have drift=0
+    echo -e "${BLUE}GNOME baseline:${NC}"
+    for spec in "${BASELINE[@]}"; do
+        IFS='|' read -r schema key want <<< "$spec"
+        have="$(gnorm "$(gget "$schema" "$key")")"
+        if [ -z "$have" ]; then
+            printf '  %-22s %s\n' "$key" "(unavailable)"
+            drift=$((drift + 1))
+        elif [ "$have" = "$want" ]; then
+            printf '  %-22s %s\n' "$key" "$have"
+        else
+            printf '  %-22s %s (want %s)\n' "$key" "$have" "$want"
+            drift=$((drift + 1))
+        fi
+    done
+    echo -e "${BLUE}Extensions:${NC}"
+    local cur
+    cur="$(gget org.gnome.shell enabled-extensions)"
+    for spec in "${GNOME_EXTENSIONS[@]}"; do
+        case "$cur" in
+            *"'$spec'"*) printf '  %-22s enabled\n' "${spec%%@*}" ;;
+            *)           printf '  %-22s missing\n' "${spec%%@*}"; drift=$((drift + 1)) ;;
+        esac
+    done
+    if [ "$drift" -eq 0 ]; then
+        log_ok "baseline matches (0 drift)"
+    else
+        log_warn "${drift} item(s) differ from baseline"
+    fi
+}
+
+check_baseline() {
+    local spec schema key want have drift=0
+    for spec in "${BASELINE[@]}"; do
+        IFS='|' read -r schema key want <<< "$spec"
+        have="$(gnorm "$(gget "$schema" "$key")")"
+        if [ "$have" != "$want" ]; then
+            log_err "drift: ${key} = '${have:-unset}' (want '${want}')"
+            drift=$((drift + 1))
+        fi
+    done
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
+apply_extensions() {
+    local list="" e
+    for e in "${GNOME_EXTENSIONS[@]}"; do
+        list="${list:+$list, }'$e'"
+    done
+    list="[$list]"
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would enable ${#GNOME_EXTENSIONS[@]} extensions"
+        return 0
+    fi
+    if gsettings set org.gnome.shell enabled-extensions "$list" 2>/dev/null; then
+        log_ok "enabled ${#GNOME_EXTENSIONS[@]} extensions"
+    else
+        log_warn "could not write enabled-extensions"
+    fi
+}
+
+check_extensions() {
+    local cur e drift=0
+    cur="$(gget org.gnome.shell enabled-extensions)"
+    for e in "${GNOME_EXTENSIONS[@]}"; do
+        case "$cur" in
+            *"'$e'"*) ;;
+            *) log_err "extension not enabled: $e"; drift=$((drift + 1)) ;;
+        esac
+    done
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
+apply_autostart() {
+    local name src dest
+    [ "$DRY_RUN" = 1 ] || mkdir -p "$HOME/.config/autostart"
+    for name in "${PLASMA_ONLY_AUTOSTART[@]}"; do
+        src="$AUTOSTART_DIR/$name.desktop"
+        dest="$HOME/.config/autostart/$name.desktop"
+        if [ ! -f "$src" ]; then
+            log_warn "no system entry: $src"
+            continue
+        fi
+        if [ "$DRY_RUN" = 1 ]; then
+            echo "would scope $name out of GNOME"
+            continue
+        fi
+        sed -e '/^NotShowIn=/d' -e '/^X-GNOME-Autostart-enabled=/d' "$src" > "$dest"
+        printf 'NotShowIn=GNOME;\nX-GNOME-Autostart-enabled=false\n' >> "$dest"
+        log_ok "$name -> Plasma only"
+    done
+}
+
+check_autostart() {
+    local name dest drift=0
+    for name in "${PLASMA_ONLY_AUTOSTART[@]}"; do
+        dest="$HOME/.config/autostart/$name.desktop"
+        if ! grep -qx 'NotShowIn=GNOME;' "$dest" 2>/dev/null; then
+            log_err "autostart not scoped: $name"
+            drift=$((drift + 1))
+        fi
+    done
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
+apply_flatpak() {
+    if ! command -v flatpak >/dev/null 2>&1; then
+        log_warn "flatpak not installed; skipping"
+        return 0
+    fi
+
+    local theme_src cursor_src
+    theme_src="$(find_theme Orchis-Dark || true)"
+    cursor_src="$(find_icon Bibata-Modern-Ice || true)"
+
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would mirror theme/cursor into \$HOME/.local/share and set Flatpak overrides"
+        return 0
+    fi
+
+    if [ -n "$theme_src" ]; then
+        mkdir -p "$HOME/.local/share/themes"
+        [ -d "$HOME/.local/share/themes/Orchis-Dark" ] \
+            || cp -a "$theme_src" "$HOME/.local/share/themes/"
+        flatpak override --user --filesystem="$HOME/.local/share/themes/Orchis-Dark:ro" || true
+        log_ok "flatpak: Orchis-Dark shared"
+    else
+        log_warn "Orchis-Dark theme not found; Flatpak theme not shared"
+    fi
+
+    if [ -n "$cursor_src" ]; then
+        mkdir -p "$HOME/.local/share/icons"
+        [ -d "$HOME/.local/share/icons/Bibata-Modern-Ice" ] \
+            || cp -a "$cursor_src" "$HOME/.local/share/icons/"
+        flatpak override --user --filesystem="$HOME/.local/share/icons/Bibata-Modern-Ice:ro" || true
+        log_ok "flatpak: Bibata cursor shared"
+    else
+        log_warn "Bibata-Modern-Ice cursor not found; Flatpak cursor not shared"
+    fi
+
+    if [ -d "$HOME/.local/share/icons/FairyWren_Dark" ]; then
+        flatpak override --user --filesystem="$HOME/.local/share/icons/FairyWren_Dark:ro" || true
+        log_ok "flatpak: FairyWren icons shared"
+    fi
+
+    flatpak override --user --env=GTK_THEME=Orchis-Dark || true
+    flatpak override --user --env=XCURSOR_THEME=Bibata-Modern-Ice || true
+    flatpak override --user --env=XCURSOR_SIZE=24 || true
+    flatpak override --user --env="XCURSOR_PATH=$HOME/.local/share/icons:/usr/share/icons" || true
+    log_ok "flatpak: environment set"
+}
+
+apply_wallpaper() {
+    if [ ! -f "$WALLPAPER_SRC" ]; then
+        log_warn "vendored wallpaper missing: $WALLPAPER_SRC"
+        return 0
+    fi
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would install wallpaper to $WALLPAPER_DIR/$WALLPAPER_NAME"
+        return 0
+    fi
+    mkdir -p "$WALLPAPER_DIR"
+    cp -f "$WALLPAPER_SRC" "$WALLPAPER_DIR/$WALLPAPER_NAME"
+    local uri="file://$WALLPAPER_DIR/$WALLPAPER_NAME"
+    gsettings set org.gnome.desktop.background picture-uri "$uri" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-uri-dark "$uri" 2>/dev/null || true
+    gsettings set org.gnome.desktop.background picture-options zoom 2>/dev/null || true
+    gsettings set org.gnome.desktop.screensaver picture-uri "$uri" 2>/dev/null || true
+    log_ok "wallpaper set"
+}
+
+apply_all() {
+    apply_baseline
+    apply_extensions
+    apply_autostart
+    apply_flatpak
+    apply_wallpaper
+}
+
+usage() {
+    echo -e "${BLUE}spectre-kde GNOME Manager${NC}"
+    echo "========================="
+    echo ""
+    echo "Usage: $0 [command] [--dry-run]"
+    echo ""
+    echo "Commands:"
+    echo "  status       - Show current values vs baseline (default)"
+    echo "  apply        - Apply the full GNOME baseline"
+    echo "  check        - Exit non-zero on drift, change nothing"
+    echo "  baseline     - Apply the gsettings baseline only"
+    echo "  extensions   - Enable the curated extension set"
+    echo "  autostart    - Scope KDE-only autostart entries to Plasma"
+    echo "  flatpak      - Mirror theme/cursor into \$HOME, set Flatpak overrides"
+    echo "  wallpaper    - Install the vendored wallpaper and set it"
+    echo ""
+    echo "Environment:"
+    echo "  DRY_RUN=1      - Print actions without changing anything"
+    echo "  AUTOSTART_DIR= - System autostart dir (default /etc/xdg/autostart)"
+    echo ""
+    echo "Examples:"
+    echo "  $0 status"
+    echo "  $0 apply --dry-run"
+    echo "  $0 check"
+}
+
+# --- Dispatch ---------------------------------------------------------------
+ARGS=()
+for a in "$@"; do
+    case "$a" in
+        --dry-run) DRY_RUN=1 ;;
+        *) ARGS+=("$a") ;;
+    esac
+done
+cmd="${ARGS[0]:-status}"
+
+case "$cmd" in
+    status|st)   status_baseline ;;
+    apply|ap)    apply_all ;;
+    check|ck)
+        rc=0
+        check_baseline   || rc=1
+        check_extensions || rc=1
+        check_autostart  || rc=1
+        if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
+        exit "$rc"
+        ;;
+    baseline)    apply_baseline ;;
+    extensions)  apply_extensions ;;
+    autostart)   apply_autostart ;;
+    flatpak)     apply_flatpak ;;
+    wallpaper)   apply_wallpaper ;;
+    help|-h|--help) usage ;;
+    *)           usage ;;
+esac
