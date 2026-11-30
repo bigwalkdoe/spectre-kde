@@ -1,7 +1,7 @@
 <h1 align="center">spectre-desktop</h1>
 
 <p align="center">
-  <strong>A clean, reversible, reproducible KDE Plasma 6 setup with a polished macOS-inspired workflow — 100% native to KDE.</strong>
+  <strong>A clean, reversible, reproducible dual-desktop setup (GNOME default + KDE Plasma 6) with a polished macOS-inspired workflow.</strong>
 </p>
 
 <p align="center">
@@ -41,7 +41,7 @@ A selection of captured states from `screenshots/` (see [`screenshots/README.md`
 
 ## What spectre-desktop is
 
-**spectre-desktop** standardizes a dual-desktop Fedora workstation — GNOME (default session) plus KDE Plasma 6 — into a single, consistent, macOS-inspired environment. GNOME is the standardized default; Plasma remains fully available and untouched. Each desktop has its own manager (`manage-gnome.sh`, `manage-plasma.sh`) sharing SDDM, wallpaper, and GTK theming, with KDE-only autostart entries and services scoped out of GNOME sessions.
+**spectre-desktop** standardizes a dual-desktop Fedora workstation — GNOME (default session) plus KDE Plasma 6 — into a single, consistent, macOS-inspired environment. GNOME is the standardized default; Plasma remains fully available and untouched. GNOME is managed by `manage-gnome.sh`; Plasma is configured through the apply/quick-update flows and component managers, with KDE-only autostart entries and services scoped out of GNOME sessions.
 
 The project is built around a simple contract:
 - **Native:** use official KDE/Plasma tools and scripting where possible
