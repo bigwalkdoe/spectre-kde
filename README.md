@@ -1,4 +1,4 @@
-<h1 align="center">spectre-kde</h1>
+<h1 align="center">spectre-desktop</h1>
 
 <p align="center">
   <strong>A clean, reversible, reproducible KDE Plasma 6 setup with a polished macOS-inspired workflow — 100% native to KDE.</strong>
@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/bigwalkdoe/spectre-kde/actions/workflows/lint.yml"><img alt="Lint workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-kde/lint.yml?branch=main&style=flat-square&label=lint"></a>
-  <a href="https://github.com/bigwalkdoe/spectre-kde/actions/workflows/authorship-check.yml"><img alt="Authorship workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-kde/authorship-check.yml?branch=main&style=flat-square&label=authorship"></a>
+  <a href="https://github.com/bigwalkdoe/spectre-desktop/actions/workflows/lint.yml"><img alt="Lint workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-desktop/lint.yml?branch=main&style=flat-square&label=lint"></a>
+  <a href="https://github.com/bigwalkdoe/spectre-desktop/actions/workflows/authorship-check.yml"><img alt="Authorship workflow" src="https://img.shields.io/github/actions/workflow/status/bigwalkdoe/spectre-desktop/authorship-check.yml?branch=main&style=flat-square&label=authorship"></a>
 </p>
 
 ## Screenshots
@@ -27,7 +27,7 @@ A selection of captured states from `screenshots/` (see [`screenshots/README.md`
 
 ## Contents
 
-- [What spectre-kde is](#what-spectre-kde-is)
+- [What spectre-desktop is](#what-spectre-desktop-is)
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Quick start](#quick-start)
@@ -39,9 +39,9 @@ A selection of captured states from `screenshots/` (see [`screenshots/README.md`
 - [Documentation](#documentation)
 - [License](#license)
 
-## What spectre-kde is
+## What spectre-desktop is
 
-**spectre-kde** configures Fedora KDE (and other KDE Plasma 6 desktops) into a minimal, premium, macOS-inspired workspace while staying fully native to KDE. It favors Plasma’s own APIs, scripting, and config systems over third-party docks, hacks, or fragile shell replacements.
+**spectre-desktop** configures Fedora KDE (and other KDE Plasma 6 desktops) into a minimal, premium, macOS-inspired workspace while staying fully native to KDE. It favors Plasma’s own APIs, scripting, and config systems over third-party docks, hacks, or fragile shell replacements.
 
 The project is built around a simple contract:
 - **Native:** use official KDE/Plasma tools and scripting where possible
@@ -69,8 +69,8 @@ The project is built around a simple contract:
 
 ```bash
 # Clone and enter
-git clone https://github.com/bigwalkdoe/spectre-kde.git
-cd spectre-kde
+git clone https://github.com/bigwalkdoe/spectre-desktop.git
+cd spectre-desktop
 
 # Optional: check dependencies and environment first
 ./doctor.sh
@@ -94,7 +94,7 @@ Helpful first-run tools:
 
 | Command | Purpose |
 |---|---|
-| `./apply.sh [--light\|--dark]` | Apply the full spectre-kde configuration |
+| `./apply.sh [--light\|--dark]` | Apply the full spectre-desktop configuration |
 | `./quick-update.sh` | Reapply layout/dock/top-bar/tray-related updates quickly |
 | `./menu.sh` | Interactive menu for common operations and component management |
 | `./status.sh` | Show current state/status information |
@@ -243,5 +243,5 @@ MIT — see [`LICENSE`](LICENSE).
 Scripts, documentation, and vendored wallpaper assets in this repository are covered by the project license. Upstream themes/assets (e.g. Orchis, FairyWren, Bibata, SDDM theme components) remain subject to their respective upstream licenses.
 
 <p align="center">
-  <sub><code>spectre-kde</code> · native Plasma 6 · reversible by design · <code>./doctor.sh</code> before you dive deep</sub>
+  <sub><code>spectre-desktop</code> · native Plasma 6 · reversible by design · <code>./doctor.sh</code> before you dive deep</sub>
 </p>

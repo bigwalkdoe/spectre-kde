@@ -8,7 +8,7 @@ set -euo pipefail
 CFG="$HOME/.config"
 OUTDIR="${1:-$HOME}"
 TS=$(date +%Y%m%d-%H%M%S)
-OUT="$OUTDIR/spectre-kde-config-$TS.tar.gz"
+OUT="$OUTDIR/spectre-desktop-config-$TS.tar.gz"
 
 FILES=(
     plasma-org.kde.plasma.desktop-appletsrc
@@ -31,11 +31,11 @@ FILES=(
 
 echo "Exporting spectre-kde configuration..."
 TMPDIR=$(mktemp -d)
-mkdir -p "$TMPDIR/spectre-kde-config"
+mkdir -p "$TMPDIR/spectre-desktop-config"
 
 for f in "${FILES[@]}"; do
     if [ -f "$CFG/$f" ]; then
-        cp -a "$CFG/$f" "$TMPDIR/spectre-kde-config/"
+        cp -a "$CFG/$f" "$TMPDIR/spectre-desktop-config/"
         echo "  ✓ $f"
     fi
 done
@@ -43,32 +43,32 @@ done
 # GTK
 for g in gtk-3.0 gtk-4.0; do
     if [ -f "$CFG/$g/settings.ini" ]; then
-        mkdir -p "$TMPDIR/spectre-kde-config/$g"
-        cp -a "$CFG/$g/settings.ini" "$TMPDIR/spectre-kde-config/$g/"
+        mkdir -p "$TMPDIR/spectre-desktop-config/$g"
+        cp -a "$CFG/$g/settings.ini" "$TMPDIR/spectre-desktop-config/$g/"
         echo "  ✓ $g/settings.ini"
     fi
 done
 
 # Fontconfig
 if [ -f "$CFG/fontconfig/fonts.conf" ]; then
-    mkdir -p "$TMPDIR/spectre-kde-config/fontconfig"
-    cp -a "$CFG/fontconfig/fonts.conf" "$TMPDIR/spectre-kde-config/fontconfig/"
+    mkdir -p "$TMPDIR/spectre-desktop-config/fontconfig"
+    cp -a "$CFG/fontconfig/fonts.conf" "$TMPDIR/spectre-desktop-config/fontconfig/"
     echo "  ✓ fontconfig/fonts.conf"
 fi
 
 # Autostart
 if [ -d "$CFG/autostart" ]; then
-    cp -a "$CFG/autostart" "$TMPDIR/spectre-kde-config/"
+    cp -a "$CFG/autostart" "$TMPDIR/spectre-desktop-config/"
     echo "  ✓ autostart/"
 fi
 
 # SDDM config if accessible
 if [ -f /etc/sddm.conf.d/theme.conf ]; then
-    mkdir -p "$TMPDIR/spectre-kde-config/sddm"
-    cp -a /etc/sddm.conf.d/theme.conf "$TMPDIR/spectre-kde-config/sddm/" 2>/dev/null && echo "  ✓ sddm/theme.conf" || true
+    mkdir -p "$TMPDIR/spectre-desktop-config/sddm"
+    cp -a /etc/sddm.conf.d/theme.conf "$TMPDIR/spectre-desktop-config/sddm/" 2>/dev/null && echo "  ✓ sddm/theme.conf" || true
 fi
 
-tar -czf "$OUT" -C "$TMPDIR" spectre-kde-config
+tar -czf "$OUT" -C "$TMPDIR" spectre-desktop-config
 rm -rf "$TMPDIR"
 
 echo ""

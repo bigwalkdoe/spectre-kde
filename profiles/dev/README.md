@@ -1,6 +1,6 @@
 # `dev` profile
 
-Developer-focused spectre-kde preset.
+Developer-focused spectre-desktop preset.
 
 **Includes:** dev-loop dock order (`dock-launchers.list`), `dock-config`, `topbar-config` with `TOPBAR_SHOW_NETSPEED=true`, `tray-config.js`, and `autostart.list`.
 
