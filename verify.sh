@@ -429,6 +429,7 @@ CHK "icons ($LNF)" "$EXP_ICONS" "$(q kdeglobals Icons Theme)"
 CHK "cursor ($LNF)" "$EXP_CURSOR" "$(q kcminputrc Mouse cursorTheme)"
 CHK "cursor size = 24" "24" "$(q kcminputrc Mouse cursorSize)"
 CHK "font = Noto Sans 10" "Noto Sans,10,-1,5,50,0,0,0,0,0" "$(q kdeglobals General font)"
+CHK "default terminal" "konsole" "$(q kdeglobals General TerminalApplication)"
 
 # Splash: verify the configured theme actually resolves. plasma-ksplash.service
 # runs ksplashqml with no arguments, so ksplashqml resolves the name itself from

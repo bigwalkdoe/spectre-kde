@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Refactored**: `apply.sh` now uses shared library for dock panel ID extraction from layout output
 - **Refactored**: `quick-update.sh` now uses shared library for dock panel ID extraction and logging
 - **Tests**: Updated `test-enforce-dock-view-settings.sh` and `test-set-dock-view-settings.sh` to include shared library
+- **Terminal**: Konsole is now the default terminal (`TerminalApplication`/`TerminalService`) enforced by `apply.sh`, and Terminator is no longer pinned in the dock snapshot or autostart list
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc

@@ -35,6 +35,18 @@ else
     no "clipboard applet missing"
 fi
 
+echo "=== test-appletsrc: dock launchers ==="
+if grep -q 'applications:terminator\.desktop' "$F"; then
+    no "terminator must not be pinned in the dock"
+else
+    ok "terminator not pinned in the dock"
+fi
+if grep -q '^launchers=.*applications:org\.kde\.konsole\.desktop' "$F"; then
+    ok "konsole pinned in the dock"
+else
+    no "konsole missing from dock launchers"
+fi
+
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then echo "test-appletsrc: ALL PASS"; exit 0; fi
 echo "test-appletsrc: $fails FAILURE(S)"

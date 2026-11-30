@@ -190,6 +190,16 @@ kwriteconfig6 --file kdeglobals --group Icons --key Theme "$ICONS" || die "icons
 kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "$CURSOR" || die "cursor theme"
 kwriteconfig6 --file kcminputrc --group Mouse --key cursorSize 24 || die "cursor size"
 kwriteconfig6 --file kdeglobals --group General --key font "Noto Sans,10,-1,5,50,0,0,0,0,0" || die "font"
+say "Default terminal"
+# Konsole is the default terminal for the whole session, so Dolphin's "Open
+# Terminal Here" and other apps land there. KIO reads TerminalApplication for
+# the command and TerminalService for the .desktop service.
+if command -v konsole >/dev/null 2>&1; then
+  kwriteconfig6 --file kdeglobals --group General --key TerminalApplication konsole || die "TerminalApplication"
+  kwriteconfig6 --file kdeglobals --group General --key TerminalService org.kde.konsole.desktop || die "TerminalService"
+else
+  echo "note: konsole not installed - leaving default terminal unchanged"
+fi
 # Splash: only write it when the theme actually resolves. Writing an
 # uninstalled name leaves ksplashrc pointing at nothing, so KSplash silently
 # uses the stock splash while the config claims otherwise.
