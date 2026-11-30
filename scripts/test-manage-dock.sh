@@ -45,7 +45,7 @@ EOF
 
 # Initial dock-launchers.list
 cat > "$WORK/scripts/dock-launchers.list" <<'EOF'
-# spectre-kde -- pinned dock launchers
+# spectre-desktop -- pinned dock launchers
 org.kde.dolphin.desktop                  # Files
 org.mozilla.firefox.desktop              # Web
 EOF

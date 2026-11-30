@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/lib/plasma.sh
+# spectre-desktop -- scripts/lib/plasma.sh
 # Shared Plasma/KDE utilities for panel detection, config management, etc.
 # Source this file: source "$ROOT/scripts/lib/plasma.sh"
 

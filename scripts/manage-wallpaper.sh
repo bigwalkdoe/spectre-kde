@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- manage-wallpaper.sh
+# spectre-desktop -- manage-wallpaper.sh
 # Manage wallpapers for the desktop
 # Usage: ./scripts/manage-wallpaper.sh [list|set|current] [path]
 
@@ -93,7 +93,7 @@ case "${1:-list}" in
         set_wallpaper "$2"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Wallpaper Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Wallpaper Manager${NC}"
         echo "=============================="
         echo ""
         echo "Usage: $0 [command] [args]"

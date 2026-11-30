@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- status.sh
+# spectre-desktop -- status.sh
 # Quick status overview of the configuration (read-only, never writes anything)
 
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 echo "╔════════════════════════════════════════╗"
-echo "║        spectre-kde Status Overview     ║"
+echo "║        spectre-desktop Status Overview     ║"
 echo "╚════════════════════════════════════════╝"
 echo ""
 

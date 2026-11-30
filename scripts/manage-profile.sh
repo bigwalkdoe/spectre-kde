@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-profile.sh
+# spectre-desktop -- scripts/manage-profile.sh
 # Manage configuration profiles (export/import/list/apply).
 # Profiles bundle dock, top bar, tray, and autostart config inputs.
 #
@@ -84,7 +84,7 @@ case "${1:-list}" in
         bash "$ROOT/quick-update.sh"
         ;;
     help|-h|--help)
-        echo "spectre-kde Profile Manager"
+        echo "spectre-desktop Profile Manager"
         echo "Usage: $0 [list|show <name>|import <name>|export <name>|apply <name>]"
         echo "  list    - show available profiles"
         echo "  show    - display profile info and included files"

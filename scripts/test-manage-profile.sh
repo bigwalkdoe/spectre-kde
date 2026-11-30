@@ -99,7 +99,7 @@ OUT="$(bash "$REPO/scripts/manage-profile.sh" export exported 2>&1)"; RC=$?
 
 OUT="$(bash "$REPO/scripts/manage-profile.sh" help 2>&1)"; RC=$?
 [ "$RC" -eq 0 ] && ok "manage-profile help exits 0" || no "help exit $RC"
-case "$OUT" in *"spectre-kde Profile Manager"*list*import*export*apply*show* ) ok "help shows commands including show" ;; *) no "help output: $OUT" ;; esac
+case "$OUT" in *"spectre-desktop Profile Manager"*list*import*export*apply*show* ) ok "help shows commands including show" ;; *) no "help output: $OUT" ;; esac
 
 OUT="$(bash "$REPO/scripts/manage-profile.sh" show work 2>&1)"; RC=$?
 [ "$RC" -eq 0 ] && ok "manage-profile show exits 0" || no "show exit $RC: $OUT"

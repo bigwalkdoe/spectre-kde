@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/set-dock-view-settings.sh
+# spectre-desktop -- scripts/set-dock-view-settings.sh
 # Persist dock panel view settings (alignment/fit/floating) for a given panel id.
 #
 # Usage: set-dock-view-settings.sh <dock_panel_id> [fit_to_content] [centered] [floating]

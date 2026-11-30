@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/clean-backups.sh
+# spectre-desktop -- scripts/clean-backups.sh
 # Clean old backups, keep only the N most recent
 # Usage: ./scripts/clean-backups.sh [keep_count]
 

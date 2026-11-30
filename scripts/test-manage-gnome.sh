@@ -104,12 +104,12 @@ grep -q 'env=GTK_THEME=Orchis-Dark' "$FP_LOG" && ok "GTK_THEME override set" || 
 grep -q 'env=XCURSOR_THEME=Bibata-Modern-Ice' "$FP_LOG" && ok "XCURSOR_THEME override set" || no "XCURSOR_THEME override missing"
 
 echo "=== test-manage-gnome: wallpaper ==="
-if [ -f "$WORK/.local/share/backgrounds/spectre-kde/wavy_lines_v02_5120x2880.png" ]; then
+if [ -f "$WORK/.local/share/backgrounds/spectre-desktop/wavy_lines_v02_5120x2880.png" ]; then
   ok "wallpaper installed"
 else
   no "wallpaper not installed"
 fi
-grep -q 'picture-uri=file://.*spectre-kde' "$DB" && ok "picture-uri written" || no "picture-uri not written"
+grep -q 'picture-uri=file://.*spectre-desktop' "$DB" && ok "picture-uri written" || no "picture-uri not written"
 
 echo "=== test-manage-gnome: check after apply ==="
 if run check >/dev/null 2>&1; then ok "check passes after apply"; else no "check still failing after apply"; fi

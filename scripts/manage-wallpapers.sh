@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-wallpapers.sh
+# spectre-desktop -- scripts/manage-wallpapers.sh
 # Per-monitor wallpaper management
 # Usage: ./scripts/manage-wallpapers.sh [list|set <screen> <wallpaper>|clear <screen>|apply]
 
@@ -127,7 +127,7 @@ case "${1:-list}" in
         apply_all
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Per-Monitor Wallpaper Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Per-Monitor Wallpaper Manager${NC}"
         echo "========================================="
         echo ""
         echo "Usage: $0 [command] [args]"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/set-panel-visibility.sh
+# spectre-desktop -- scripts/set-panel-visibility.sh
 # The ONE implementation of "make both panels dodge windows".
 #
 # Plasma 6.7's scripting API has no usable visibility property (assignments are

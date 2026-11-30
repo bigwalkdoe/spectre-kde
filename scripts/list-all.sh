@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/list-all.sh
+# spectre-desktop -- scripts/list-all.sh
 # List all scripts with descriptions
 
 BLUE='\033[0;34m'
@@ -7,7 +7,7 @@ GREEN='\033[0;32m'
 BOLD='\033[1m'
 NC='\033[0m'
 
-echo -e "${BOLD}${BLUE}All spectre-kde Scripts${NC}"
+echo -e "${BOLD}${BLUE}All spectre-desktop Scripts${NC}"
 echo "========================"
 echo ""
 

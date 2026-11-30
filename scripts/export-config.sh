@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/export-config.sh
+# spectre-desktop -- scripts/export-config.sh
 # Export current live configuration to a tarball
 # Usage: ./scripts/export-config.sh [output-dir]
 
@@ -29,7 +29,7 @@ FILES=(
     plasma-notifications.conf
 )
 
-echo "Exporting spectre-kde configuration..."
+echo "Exporting spectre-desktop configuration..."
 TMPDIR=$(mktemp -d)
 mkdir -p "$TMPDIR/spectre-desktop-config"
 

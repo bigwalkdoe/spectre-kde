@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/diff-config.sh
+# spectre-desktop -- scripts/diff-config.sh
 # Compare live config with repo's config/ snapshots
 # Usage: ./scripts/diff-config.sh [file]
 
@@ -71,7 +71,7 @@ diff_file() {
 if [ $# -gt 0 ]; then
     diff_file "$1"
 else
-    echo -e "${BLUE}spectre-kde Config Diff (live vs repo snapshots)${NC}"
+    echo -e "${BLUE}spectre-desktop Config Diff (live vs repo snapshots)${NC}"
     echo "===================================================="
     echo ""
     for f in "${FILES[@]}"; do

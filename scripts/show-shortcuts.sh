@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/show-shortcuts.sh
+# spectre-desktop -- scripts/show-shortcuts.sh
 # Display current keyboard shortcuts in a nice format
 
 set -euo pipefail
@@ -37,5 +37,5 @@ printf "  %-30s %s\n" "Ctrl+F9 / Meta+F9" "Present Windows (Current Desktop)"
 printf "  %-30s %s\n" "Ctrl+F10 / Meta+F10" "Present Windows (All Desktops)"
 echo ""
 
-echo -e "${CYAN}Note:${NC} These are KDE Plasma defaults. spectre-kde keeps them intact."
+echo -e "${CYAN}Note:${NC} These are KDE Plasma defaults. spectre-desktop keeps them intact."
 echo ""

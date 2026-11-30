@@ -69,7 +69,7 @@ case "$OUT" in *"Identical"* ) ok "matches applied-appletsrc.conf snapshot" ;; *
 echo "=== test-diff-config: no args runs overview ==="
 OUT="$(run_diff 2>&1)"; RC=$?
 [ "$RC" -eq 0 ] && ok "exits 0 for overview when no differences found" || no "overview exit $RC: $OUT"
-case "$OUT" in *"spectre-kde Config Diff (live vs repo snapshots)"* ) ok "prints overview header" ;; *) no "missing overview header: $OUT" ;; esac
+case "$OUT" in *"spectre-desktop Config Diff (live vs repo snapshots)"* ) ok "prints overview header" ;; *) no "missing overview header: $OUT" ;; esac
 case "$OUT" in *"Run with a filename to see full diff for one file"* ) ok "prints overview hint" ;; *) no "missing overview hint: $OUT" ;; esac
 
 echo "--- result ---"

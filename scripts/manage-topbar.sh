@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-topbar.sh
+# spectre-desktop -- scripts/manage-topbar.sh
 # Manage top bar (menu bar) widget visibility and appearance
 # Usage: ./scripts/manage-topbar.sh [list|status|toggle <item>|set <key> <value>|reset]
 
@@ -101,7 +101,7 @@ toggle_topbar() {
 
 reset_topbar() {
     {
-        echo "# spectre-kde top bar configuration"
+        echo "# spectre-desktop top bar configuration"
         echo "# Customize top bar appearance and widgets"
         echo ""
         echo "# Top bar height multiplier (grid units)"
@@ -174,7 +174,7 @@ case "${1:-list}" in
         ;;
     reset) reset_topbar ;;
     *)
-        echo -e "${BLUE}spectre-kde Top Bar Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Top Bar Manager${NC}"
         echo "==========================="
         echo ""
         echo "Usage: $0 [command] [args]"

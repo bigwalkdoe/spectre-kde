@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- system-check.sh
+# spectre-desktop -- system-check.sh
 # Run all checks: doctor, preflight, verify
 
 set -euo pipefail

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-tray.sh
+# spectre-desktop -- scripts/manage-tray.sh
 # Manage which status items are pinned in the top-bar system tray
 # Usage: ./scripts/manage-tray.sh [list|reset|status]
 
@@ -27,7 +27,7 @@ write_tray_config() {
     # $1.. are the item ids
     local items=("$@")
     {
-        echo '// spectre-kde — system tray curation (Plasma 6 scripting API)'
+        echo '// spectre-desktop — system tray curation (Plasma 6 scripting API)'
         echo '//'
         echo '// Curates which status items are pinned in the top-bar system tray, in order.'
         echo '//'
@@ -215,7 +215,7 @@ case "${1:-list}" in
         ;;
     reset) reset_tray ;;
     *)
-        echo -e "${BLUE}spectre-kde Tray Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Tray Manager${NC}"
         echo "========================"
         echo ""
         echo "Usage: $0 [command] [args]"

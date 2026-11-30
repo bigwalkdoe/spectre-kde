@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/render-kwinrules.sh
+# spectre-desktop -- scripts/render-kwinrules.sh
 # Render config/applied-kwinrulesrc.conf to stdout, substituting the
 # @DESKTOP_N@ placeholders with the desktop UUIDs in kwinrc [Desktops] Id_N.
 # One shared implementation, used by apply.sh and manage-kwin-rules.sh, so the

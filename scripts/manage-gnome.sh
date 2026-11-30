@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-gnome.sh
-# Standardize a GNOME session to the spectre-kde baseline.
+# spectre-desktop -- scripts/manage-gnome.sh
+# Standardize a GNOME session to the spectre-desktop baseline.
 #
 # Scope: GNOME only. Plasma configuration is never touched. KDE-only autostart
 # entries are merely scoped out of GNOME (NotShowIn=GNOME) so Plasma keeps them.
@@ -32,7 +32,7 @@ AUTOSTART_DIR="${AUTOSTART_DIR:-/etc/xdg/autostart}"
 
 WALLPAPER_NAME="wavy_lines_v02_5120x2880.png"
 WALLPAPER_SRC="$ROOT/assets/wallpapers/$WALLPAPER_NAME"
-WALLPAPER_DIR="$HOME/.local/share/backgrounds/spectre-kde"
+WALLPAPER_DIR="$HOME/.local/share/backgrounds/spectre-desktop"
 
 # --- Baseline ---------------------------------------------------------------
 # schema|key|value. Keep in sync with README's GNOME section.
@@ -298,7 +298,7 @@ apply_all() {
 }
 
 usage() {
-    echo -e "${BLUE}spectre-kde GNOME Manager${NC}"
+    echo -e "${BLUE}spectre-desktop GNOME Manager${NC}"
     echo "========================="
     echo ""
     echo "Usage: $0 [command] [--dry-run]"

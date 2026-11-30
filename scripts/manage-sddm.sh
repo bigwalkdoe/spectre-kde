@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-sddm.sh
+# spectre-desktop -- scripts/manage-sddm.sh
 # Manage the SDDM display manager theme
 # Usage: ./scripts/manage-sddm.sh [status|install|reinstall|current]
 
@@ -73,7 +73,7 @@ case "${1:-status}" in
     install) install_sddm ;;
     reinstall|force) reinstall_sddm ;;
     *)
-        echo -e "${BLUE}spectre-kde SDDM Manager${NC}"
+        echo -e "${BLUE}spectre-desktop SDDM Manager${NC}"
         echo "=========================="
         echo ""
         echo "Usage: $0 [command]"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-shortcuts.sh
+# spectre-desktop -- scripts/manage-shortcuts.sh
 # Manage/verify declared keyboard shortcuts (kglobalshortcutsrc / KGlobalAccel).
 #
 # SAFETY: apply.sh deliberately does NOT auto-apply shortcuts because KGlobalAccel
@@ -112,7 +112,7 @@ case "${1:-status}" in
     list|ls) cmd_list ;;
     apply) shift; cmd_apply "${1:-}" ;;
     help|-h|--help)
-        echo "spectre-kde Shortcuts Manager"
+        echo "spectre-desktop Shortcuts Manager"
         echo "Usage: $0 [status|list|apply --yes]"
         echo "  status  - compare declared vs live (default)"
         echo "  list    - show declared shortcuts"

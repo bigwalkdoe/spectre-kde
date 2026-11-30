@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- update.sh
+# spectre-desktop -- update.sh
 # Pull latest changes from git and optionally reapply
 
 set -euo pipefail
@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 echo -e "${BLUE}╔════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║        spectre-kde Update Tool         ║${NC}"
+echo -e "${BLUE}║        spectre-desktop Update Tool         ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════╝${NC}"
 echo ""
 

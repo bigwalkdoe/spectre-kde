@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/clean-plasmashellrc.sh
+# spectre-desktop -- scripts/clean-plasmashellrc.sh
 # Remove stale [PlasmaViews][Panel N] sections from plasmashellrc for panels
 # that no longer exist in plasma-org.kde.plasma.desktop-appletsrc.
 set -u

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-icons.sh
+# spectre-desktop -- scripts/manage-icons.sh
 # Manage icon theme
 # Usage: ./scripts/manage-icons.sh [status|set <theme>|fairywren]
 
@@ -50,7 +50,7 @@ case "${1:-status}" in
         set_icons "FairyWren_Light"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Icon Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Icon Manager${NC}"
         echo "========================="
         echo ""
         echo "Usage: $0 [command]"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/preflight-check.sh
+# spectre-desktop -- scripts/preflight-check.sh
 # Pre-apply validation: check all assets, tools, permissions, and config
 # without making any changes.
 # Usage: ./scripts/preflight-check.sh [--light|--dark]
@@ -30,7 +30,7 @@ warn() { echo -e "  ${YELLOW}⚠${NC} $1"; WARNS=$((WARNS + 1)); }
 err() { echo -e "  ${RED}✗${NC} $1"; ERRORS=$((ERRORS + 1)); }
 
 echo -e "${BOLD}${BLUE}╔══════════════════════════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${BLUE}║              spectre-kde Preflight Validation               ║${NC}"
+echo -e "${BOLD}${BLUE}║              spectre-desktop Preflight Validation               ║${NC}"
 echo -e "${BOLD}${BLUE}╚══════════════════════════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "${BOLD}Mode:${NC} $MODE"

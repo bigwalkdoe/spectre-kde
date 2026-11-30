@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- reset.sh
+# spectre-desktop -- reset.sh
 # Reset configuration to defaults or clean state
 
 set -euo pipefail
@@ -13,7 +13,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 echo -e "${BLUE}╔════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║        spectre-kde Reset Tool          ║${NC}"
+echo -e "${BLUE}║        spectre-desktop Reset Tool          ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════╝${NC}"
 echo ""
 
@@ -55,7 +55,7 @@ case $choice in
         echo -e "${YELLOW}Resetting top bar configuration...${NC}"
         cp "$ROOT/scripts/topbar-config" "$ROOT/scripts/topbar-config.bak.$(date +%s)" 2>/dev/null || true
         cat > "$ROOT/scripts/topbar-config" << 'EOF'
-# spectre-kde top bar configuration
+# spectre-desktop top bar configuration
 # Customize top bar appearance and widgets
 
 # Top bar height multiplier (grid units)
@@ -94,7 +94,7 @@ EOF
         git -C "$ROOT" checkout -- scripts/dock-launchers.list scripts/dock-config scripts/tray-config.js 2>/dev/null || true
         # Reset topbar
         cat > "$ROOT/scripts/topbar-config" << 'EOF'
-# spectre-kde top bar configuration
+# spectre-desktop top bar configuration
 # Customize top bar appearance and widgets
 
 # Top bar height multiplier (grid units)

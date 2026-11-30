@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
 # shellcheck disable=SC2034,SC1090,SC2046
-# spectre-kde -- health.sh
+# spectre-desktop -- health.sh
 # Comprehensive system health dashboard
 
 set -euo pipefail

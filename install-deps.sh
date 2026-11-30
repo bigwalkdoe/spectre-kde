@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- install-deps.sh
+# spectre-desktop -- install-deps.sh
 # Attempt to install required dependencies
 
 set -euo pipefail
@@ -11,7 +11,7 @@ BLUE='\033[0;34m'
 NC='\033[0m'
 
 echo -e "${BLUE}╔════════════════════════════════════════╗${NC}"
-echo -e "${BLUE}║      spectre-kde Dependency Installer  ║${NC}"
+echo -e "${BLUE}║      spectre-desktop Dependency Installer  ║${NC}"
 echo -e "${BLUE}╚════════════════════════════════════════╝${NC}"
 echo ""
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- export-profile.sh
+# spectre-desktop -- export-profile.sh
 # Export current configuration as a profile
 
 set -euo pipefail

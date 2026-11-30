@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- doctor.sh
+# spectre-desktop -- doctor.sh
 # Diagnose common issues and suggest fixes
 
 set -euo pipefail
@@ -49,7 +49,7 @@ warn() {
 }
 
 echo "╔════════════════════════════════════════╗"
-echo "║          spectre-kde Doctor             ║"
+echo "║          spectre-desktop Doctor             ║"
 echo "╚════════════════════════════════════════╝"
 echo ""
 
@@ -93,7 +93,7 @@ echo -e "Errors: ${RED}$ERRORS${NC} | Warnings: ${YELLOW}$WARNINGS${NC}"
 echo ""
 
 if [ $ERRORS -eq 0 ]; then
-    echo -e "${GREEN}✓ System looks good for spectre-kde!${NC}"
+    echo -e "${GREEN}✓ System looks good for spectre-desktop!${NC}"
     echo "Run './apply.sh --light' or './apply.sh --dark' to apply configuration."
 else
     echo -e "${RED}✗ Some issues found. Please fix errors before applying.${NC}"

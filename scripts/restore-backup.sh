@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/restore-backup.sh
+# spectre-desktop -- scripts/restore-backup.sh
 # The ONE implementation of "put a backup back". Both rollback.sh and
 # apply.sh's automatic fail-safe go through here, so the list of restored files
 # exists exactly once and cannot drift between the two callers.
@@ -53,7 +53,7 @@ start_shell() {
   systemctl --user reset-failed plasma-plasmashell.service 2>/dev/null || true
   if ! systemctl --user is-active plasma-plasmashell.service >/dev/null 2>&1; then
     systemctl --user start plasma-plasmashell.service 2>/dev/null \
-      || { ( setsid nohup plasmashell >"$HOME/.local/share/plasmashell-spectre-kde.log" 2>&1 & ) || return 1; }
+      || { ( setsid nohup plasmashell >"$HOME/.local/share/plasmashell-spectre-desktop.log" 2>&1 & ) || return 1; }
   fi
   wait_shell_up
 }

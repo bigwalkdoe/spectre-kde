@@ -1,4 +1,4 @@
-// spectre-kde — system tray curation (Plasma 6 scripting API)
+// spectre-desktop — system tray curation (Plasma 6 scripting API)
 //
 // Curates which status items are pinned in the top-bar system tray, in order.
 //

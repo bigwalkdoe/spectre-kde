@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- quick-update.sh
+# spectre-desktop -- quick-update.sh
 # Quick update of dock and panels without full theme reapply
 
 set -euo pipefail

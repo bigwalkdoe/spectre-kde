@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- manage-nightlight.sh
+# spectre-desktop -- manage-nightlight.sh
 # Manage Night Color (blue light filter) settings
 
 set -euo pipefail
@@ -76,7 +76,7 @@ case "${1:-status}" in
         set_schedule "$2" "$3"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Night Color Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Night Color Manager${NC}"
         echo "=================================="
         echo ""
         echo "Usage: $0 [command] [args]"

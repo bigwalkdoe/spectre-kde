@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- import-profile.sh
+# spectre-desktop -- import-profile.sh
 # Import configuration from a profile
 
 set -euo pipefail

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-notifications.sh
+# spectre-desktop -- scripts/manage-notifications.sh
 # Manage Plasma notification settings per-app and global
 # Usage: ./scripts/manage-notifications.sh [status|dnd|enable|disable|list-apps|set-app]
 
@@ -100,7 +100,7 @@ case "${1:-status}" in
         reset_defaults
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Notification Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Notification Manager${NC}"
         echo "=================================="
         echo ""
         echo "Usage: $0 [command] [args]"

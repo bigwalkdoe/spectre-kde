@@ -1,8 +1,8 @@
 [SddmGreeterTheme]
 Name=Orchis-Mac
 Description=macOS-inspired Orchis SDDM Theme
-Author=Vince Liuice (Orchis), spectre-kde (customizations)
-Copyright=(c) 2020, Vince Liuice; (c) 2024, spectre-kde
+Author=Vince Liuice (Orchis), spectre-desktop (customizations)
+Copyright=(c) 2020, Vince Liuice; (c) 2024, spectre-desktop
 License=CC-BY-SA
 Type=sddm-theme
 Version=1.0.0

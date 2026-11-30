@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- verify.sh
+# spectre-desktop -- verify.sh
 # Checks the applied result: file-level config + live plasmashell probing.
 set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)"
@@ -52,7 +52,7 @@ if [ -f "$DOCK_CFG" ]; then
 fi
 want(){ [ "$1" = "true" ] && return 0; return 1; }
 
-echo "=== spectre-kde: verification ==="
+echo "=== spectre-desktop: verification ==="
 echo "Plasma: $(plasmashell --version 2>/dev/null)"
 
 echo "--- desktop ---"

@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This guide covers common issues when using **spectre-kde** on KDE Plasma 6 systems.
+This guide covers common issues when using **spectre-desktop** on KDE Plasma 6 systems.
 
 ## Quick checks
 
@@ -52,7 +52,7 @@ You can also preview apply behavior without making changes:
 - Apply/verify commands fail early or behave unexpectedly.
 
 **What to do**
-- Run spectre-kde from a KDE Plasma 6 session (Wayland or X11).
+- Run spectre-desktop from a KDE Plasma 6 session (Wayland or X11).
 - Ensure required Plasma tooling is installed (e.g. `plasmashell`, `kwriteconfig6`, Plasma apply tools).
 
 ### 2. Missing dependencies or KDE tools

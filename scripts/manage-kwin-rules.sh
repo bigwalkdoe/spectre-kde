@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-kwin-rules.sh
+# spectre-desktop -- scripts/manage-kwin-rules.sh
 # Manage KWin window rules in config/applied-kwinrulesrc.conf
 # The file uses KWin's native kwinrulesrc format: numeric [n] sections listed
 # by [General] Order. Desktop targets use @DESKTOP_N@ placeholders resolved at
@@ -227,7 +227,7 @@ case "${1:-list}" in
         apply_rules
         ;;
     *)
-        echo -e "${BLUE}spectre-kde KWin Window Rules Manager${NC}"
+        echo -e "${BLUE}spectre-desktop KWin Window Rules Manager${NC}"
         echo "=========================================="
         echo ""
         echo "Usage: $0 [command] [args]"

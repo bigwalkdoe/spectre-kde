@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- toggle-theme.sh
+# spectre-desktop -- toggle-theme.sh
 # Quick toggle between light and dark themes
 #
 # Mode detection mirrors verify.sh: the Global Theme

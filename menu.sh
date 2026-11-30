@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# spectre-kde -- menu.sh
-# Interactive menu for spectre-kde management
+# spectre-desktop -- menu.sh
+# Interactive menu for spectre-desktop management
 
 set -euo pipefail
 
@@ -1271,7 +1271,7 @@ while true; do
             ;;
         0)
             echo ""
-            echo -e "${GREEN}Thanks for using spectre-kde!${NC}"
+            echo -e "${GREEN}Thanks for using spectre-desktop!${NC}"
             exit 0
             ;;
         *)

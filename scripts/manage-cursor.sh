@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-cursor.sh
+# spectre-desktop -- scripts/manage-cursor.sh
 # Manage cursor theme settings
 # Usage: ./scripts/manage-cursor.sh [status|set <theme>|bibata]
 
@@ -62,7 +62,7 @@ case "${1:-status}" in
         set_cursor "Bibata-Modern-Ice" "24"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Cursor Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Cursor Manager${NC}"
         echo "============================"
         echo ""
         echo "Usage: $0 [command] [args]"

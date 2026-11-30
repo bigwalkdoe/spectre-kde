@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-gtk.sh
+# spectre-desktop -- scripts/manage-gtk.sh
 set -euo pipefail
 RED="\033[0;31m"; GREEN="\033[0;32m"; BLUE="\033[0;34m"; NC="\033[0m"
 
@@ -56,7 +56,7 @@ case "${1:-status}" in
     dark) set_gtk_theme "Orchis-Dark" ;;
     light) set_gtk_theme "Breeze" ;;
     *)
-        echo -e "${BLUE}spectre-kde GTK Manager${NC}"
+        echo -e "${BLUE}spectre-desktop GTK Manager${NC}"
         echo "========================"
         echo ""
         echo "Usage: $0 [command] [args]"

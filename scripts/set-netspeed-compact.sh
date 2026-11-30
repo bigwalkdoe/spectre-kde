@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/set-netspeed-compact.sh
+# spectre-desktop -- scripts/set-netspeed-compact.sh
 # Post-layout polish for the top-bar network speed widget.
 #
 # layout.js creates org.kde.plasma.systemmonitor.net with a text-only face

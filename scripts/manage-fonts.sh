@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-fonts.sh
+# spectre-desktop -- scripts/manage-fonts.sh
 # Manage fonts, fontconfig exclusions, and font cache
 # Usage: ./scripts/manage-fonts.sh [list|install|remove|exclude|unexclude|rebuild|info]
 
@@ -164,7 +164,7 @@ case "${1:-list}" in
         info_fonts
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Font Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Font Manager${NC}"
         echo "=========================="
         echo ""
         echo "Usage: $0 [command] [args]"

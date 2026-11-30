@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/usage-report.sh
+# spectre-desktop -- scripts/usage-report.sh
 # Show disk usage of configs and backups
 
 set -euo pipefail

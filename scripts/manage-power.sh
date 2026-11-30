@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-power.sh
+# spectre-desktop -- scripts/manage-power.sh
 # Manage power profiles and battery settings
 # Usage: ./scripts/manage-power.sh [status|ac|battery|balanced|performance|powersave]
 
@@ -67,7 +67,7 @@ case "${1:-status}" in
         echo "Run ./apply.sh to restore battery-optimized settings"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Power Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Power Manager${NC}"
         echo "=========================="
         echo ""
         echo "Usage: $0 [command]"

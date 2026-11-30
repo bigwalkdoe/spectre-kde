@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- rollback.sh
+# spectre-desktop -- rollback.sh
 # Restores the most recent timestamped backup and reloads the desktop shell.
 # No manual bookkeeping needed: backups are chronological directories under
 # ~/.config/kde-backups/YYYYmmdd-HHMMSS/.

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# spectre-kde -- welcome.sh
+# spectre-desktop -- welcome.sh
 # Getting started guide
 
 set -euo pipefail

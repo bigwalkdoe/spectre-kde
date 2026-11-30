@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/enforce-dock-view-settings.sh
+# spectre-desktop -- scripts/enforce-dock-view-settings.sh
 # Reapply persisted dock panel view settings for the current dock panel.
 #
 # Useful after monitor/resolution changes or reboot when Plasma creates new

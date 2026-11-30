@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2034
-# spectre-kde -- commands.sh
+# spectre-desktop -- commands.sh
 # Quick reference of all available commands
 
 BLUE='\033[0;34m'

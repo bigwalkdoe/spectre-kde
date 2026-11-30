@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/curate-tray.sh
+# spectre-desktop -- scripts/curate-tray.sh
 # The ONE implementation of "pin the system-tray items, and make sure the live
 # tray actually shows them".
 #

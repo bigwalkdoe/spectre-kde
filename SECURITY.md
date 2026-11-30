@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-`spectre-kde` is provided on a best-effort basis. Security-related fixes, when applicable, are made in the latest state of the repository.
+`spectre-desktop` is provided on a best-effort basis. Security-related fixes, when applicable, are made in the latest state of the repository.
 
 ## Reporting a vulnerability
 

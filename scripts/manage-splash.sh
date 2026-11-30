@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/manage-splash.sh
+# spectre-desktop -- scripts/manage-splash.sh
 # Manage the Plasma splash screen theme
 # Usage: ./scripts/manage-splash.sh [list|current|set <name>|reset]
 
@@ -80,7 +80,7 @@ case "${1:-list}" in
         ;;
     reset) reset_splash ;;
     *)
-        echo -e "${BLUE}spectre-kde Splash Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Splash Manager${NC}"
         echo "==========================="
         echo ""
         echo "Usage: $0 [command] [args]"

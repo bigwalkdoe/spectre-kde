@@ -1,6 +1,6 @@
-# Contributing to spectre-kde
+# Contributing to spectre-desktop
 
-Thanks for contributing to **spectre-kde**. This project applies and manages a macOS-inspired KDE Plasma 6 configuration using native KDE tools and shell scripts, with an emphasis on safety, reversibility, and consistency.
+Thanks for contributing to **spectre-desktop**. This project applies and manages a macOS-inspired KDE Plasma 6 configuration using native KDE tools and shell scripts, with an emphasis on safety, reversibility, and consistency.
 
 ## Before you start
 

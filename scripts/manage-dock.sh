@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- manage-dock.sh
+# spectre-desktop -- manage-dock.sh
 # Manage pinned dock applications in scripts/dock-launchers.list
 # Usage: ./scripts/manage-dock.sh [add|remove|list|find] [app.desktop|search-term]
 
@@ -165,7 +165,7 @@ set_config() {
     mkdir -p "$(dirname "$CFG")"
     if [ ! -f "$CFG" ]; then
         cat > "$CFG" <<'EOF'
-# spectre-kde dock configuration
+# spectre-desktop dock configuration
 DOCK_POSITION=bottom
 DOCK_HEIGHT_MULTIPLIER=26/9
 DOCK_FLOATING=true
@@ -223,7 +223,7 @@ case "${1:-list}" in
         remove_app "$2"
         ;;
     *)
-        echo -e "${BLUE}spectre-kde Dock Manager${NC}"
+        echo -e "${BLUE}spectre-desktop Dock Manager${NC}"
         echo "========================="
         echo ""
         echo "Usage: $0 [command] [args]"

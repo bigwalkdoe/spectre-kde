@@ -1,4 +1,4 @@
-# spectre-kde -- wallpapers-config
+# spectre-desktop -- wallpapers-config
 # Per-monitor wallpaper assignments (macOS-style: different wallpaper per screen)
 # Format: WALLPAPER_<screen>=<wallpaper-name-or-path>
 # A screen number starting at 1 = primary/first screen; higher numbers are

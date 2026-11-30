@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# spectre-kde -- scripts/run-tests.sh
+# spectre-desktop -- scripts/run-tests.sh
 # Run every scripts/test-*.sh suite and print a summary.
 #
 # The suites stub external KDE tools and use temp dirs, so no live Plasma
