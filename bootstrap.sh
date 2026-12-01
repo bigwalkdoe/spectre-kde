@@ -23,10 +23,16 @@ fi
 STATE="$HOME/.spectre-bootstrap.state"
 [ "$RESUME" -eq 1 ] && [ -f "$STATE" ] && source "$STATE"
 
+if [ "${STEP_CHECKSUMS:-0}" -eq 0 ]; then
+  step "Verifying asset checksums"
+  bash "$ROOT/scripts/verify-checksums.sh" || { echo "checksums failed"; exit 1; }
+  echo "STEP_CHECKSUMS=1" >> "$STATE"
+fi
+
 if [ "${STEP_DEPS:-0}" -eq 0 ]; then
   step "Installing dependencies"
   bash "$ROOT/install-deps.sh" --check || { echo "deps failed"; exit 1; }
-  echo "STEP_DEPS=1" > "$STATE"
+  echo "STEP_DEPS=1" >> "$STATE"
 fi
 
 if [ "${STEP_APPLY:-0}" -eq 0 ]; then
