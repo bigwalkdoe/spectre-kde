@@ -5,6 +5,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+STRICT=0
+[ "${1:-}" = "--strict" ] && STRICT=1
 ERRORS=0
 WARNINGS=0
 
@@ -84,7 +86,12 @@ echo ""
 echo -e "${BLUE}Repository State${NC}"
 check "Scripts executable" "[ -x \"$ROOT/apply.sh\" ] && [ -x \"$ROOT/verify.sh\" ]" "Run: chmod +x *.sh scripts/*.sh"
 check "No conflicting panels" "[ \$(plasmashell --version >/dev/null && echo ok) ]" ""
-echo ""
+if [ "$STRICT" -eq 1 ]; then
+  echo -e "${BLUE}Strict environment${NC}"
+  check "HOME set" "[ -n \"\${HOME:-}\" ]" ""
+  check "USER set" "[ -n \"\${USER:-}\" ]" ""
+  echo ""
+fi
 
 echo "╔════════════════════════════════════════╗"
 echo "║              Summary                   ║"

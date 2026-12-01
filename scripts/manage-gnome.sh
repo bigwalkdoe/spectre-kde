@@ -289,12 +289,30 @@ apply_wallpaper() {
     log_ok "wallpaper set"
 }
 
+DASH_TO_DOCK_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
+
+apply_dock() {
+    if [ ! -d "$DASH_TO_DOCK_SCHEMA_DIR" ]; then
+        log_warn "dash-to-dock not installed; skipping dock tuning"
+        return 0
+    fi
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would disable dash-to-dock autohide/intellihide (always visible)"
+        return 0
+    fi
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true 2>/dev/null || true
+    log_ok "dash-to-dock: always visible (no auto pop-up)"
+}
+
 apply_all() {
     apply_baseline
     apply_extensions
     apply_autostart
     apply_flatpak
     apply_wallpaper
+    apply_dock
 }
 
 usage() {
