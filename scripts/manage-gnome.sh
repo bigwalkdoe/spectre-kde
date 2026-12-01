@@ -297,13 +297,13 @@ apply_dock() {
         return 0
     fi
     if [ "$DRY_RUN" = 1 ]; then
-        echo "would disable dash-to-dock autohide/intellihide (always visible)"
+        echo "would enable dash-to-dock autohide/intellihide"
         return 0
     fi
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide false 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true 2>/dev/null || true
-    log_ok "dash-to-dock: always visible (no auto pop-up)"
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide true 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false 2>/dev/null || true
+    log_ok "dash-to-dock: autohide (intellihide) enabled"
 }
 
 apply_all() {
