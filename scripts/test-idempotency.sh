@@ -48,13 +48,19 @@ run_apply() {
 }
 
 mkdir -p /tmp/scratchpad
+hash_config() { find "$WORK/home/.config" -type f -print0 | sort -z | xargs -0 sha256sum 2>/dev/null | sha256sum | awk '{print $1}'; }
+
 echo "=== test-idempotency: first apply ==="
 rc1="$(run_apply)"
+h1="$(hash_config)"
 if [ "$rc1" -eq 0 ]; then ok "first apply exits 0"; else no "first apply failed: $(cat /tmp/scratchpad/apply.out)"; fi
 
 echo "=== test-idempotency: second apply ==="
 rc2="$(run_apply)"
+h2="$(hash_config)"
 if [ "$rc2" -eq 0 ]; then ok "second apply exits 0 (idempotent)"; else no "second apply failed: $(cat /tmp/scratchpad/apply.out)"; fi
+
+if [ "$h1" = "$h2" ]; then ok "config tree identical across applies ($h1)"; else no "config drift: $h1 vs $h2"; fi
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then echo "test-idempotency: ALL PASS"; exit 0; fi
