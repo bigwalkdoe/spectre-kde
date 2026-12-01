@@ -46,6 +46,12 @@ echo ""
 # Import autostart
 [ -f "$PROFILE_DIR/autostart.list" ] && cp "$PROFILE_DIR/autostart.list" "$ROOT/scripts/" && echo "✓ Imported autostart list"
 
+# Resolve ${HOME}/${USER} templates in imported files
+for f in "$ROOT/scripts/dock-launchers.list" "$ROOT/scripts/dock-config" "$ROOT/scripts/topbar-config" "$ROOT/scripts/tray-config.js" "$ROOT/scripts/autostart.list"; do
+  [ -f "$f" ] || continue
+  sed -i 's|${HOME}|'"$HOME"'|g; s|${USER}|'"$USER"'|g' "$f"
+done
+
 # Show profile info
 [ -f "$PROFILE_DIR/profile-info.txt" ] && cat "$PROFILE_DIR/profile-info.txt"
 

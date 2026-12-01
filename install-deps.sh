@@ -4,6 +4,17 @@
 
 set -euo pipefail
 
+CHECK=0
+[ "${1:-}" = "--check" ] && CHECK=1
+
+if [ "$CHECK" -eq 1 ]; then
+  ok=0
+  for c in plasmashell kwriteconfig6 kreadconfig6 qdbus6; do
+    if command -v "$c" >/dev/null 2>&1; then echo "OK $c"; else echo "MISSING $c"; ok=1; fi
+  done
+  exit $ok
+fi
+
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'

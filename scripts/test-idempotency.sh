@@ -9,6 +9,11 @@ ok(){ printf 'ok   %s\n' "$1"; }
 no(){ printf 'FAIL %s\n       %s\n' "$1" "${2:-}"; fails=$((fails + 1)); }
 
 mkdir -p "$WORK/bin" "$WORK/home/.config" "$WORK/home/.local/share/wallpapers/kde-setup-02"
+# fake theme assets for preflight
+mkdir -p "$WORK/home/.local/share/plasma/look-and-feel/com.github.vinceliuice.Orchis-dark"
+mkdir -p "$WORK/home/.local/share/color-schemes" "$WORK/home/.local/share/icons"
+touch "$WORK/home/.local/share/color-schemes/OrchisDark.colors"
+mkdir -p "$WORK/home/.local/share/icons/FairyWren_Dark" "$WORK/home/.local/share/icons/Bibata-Modern-Ice"
 # stub external tools as no-ops
 for t in kwriteconfig6 kreadconfig6 qdbus6 qdbus plasmashell plasma-apply-wallpaperimage kpackagetool6 kapplymousetheme fc-cache gsettings flatpak busctl; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/$t"
@@ -38,7 +43,7 @@ chmod +x "$WORK/bin/kreadconfig6"
 cp -a "$ROOT" "$WORK/repo" 2>/dev/null || true
 
 run_apply() {
-  HOME="$WORK/home" PATH="$WORK/bin:$PATH" bash "$ROOT/apply.sh" --dark --dry-run >/tmp/scratchpad/apply.out 2>&1
+  HOME="$WORK/home" PATH="$WORK/bin:$PATH" bash "$ROOT/apply.sh" --dark >/tmp/scratchpad/apply.out 2>&1
   echo $?
 }
 
