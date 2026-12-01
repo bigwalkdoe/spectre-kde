@@ -81,7 +81,7 @@ echo -e "${YELLOW}Curating system tray...${NC}"
 bash "$ROOT/scripts/curate-tray.sh" || { echo "Tray curation failed"; exit 1; }
 
 echo -e "${YELLOW}Setting panel visibility (dodge windows)...${NC}"
-bash "$ROOT/scripts/set-panel-visibility.sh" "$LAYOUT_OUT" 2 \
+bash "$ROOT/scripts/set-panel-visibility.sh" "$LAYOUT_OUT" 1 \
   || { echo "Failed to set panel visibility"; exit 1; }
 
 echo -e "${YELLOW}Applying top-bar netspeed polish...${NC}"

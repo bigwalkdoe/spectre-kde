@@ -64,12 +64,21 @@ set_wallpaper() {
     
     # Use plasma-apply-wallpaperimage if available, otherwise use qdbus
     if command -v plasma-apply-wallpaperimage &> /dev/null; then
-        plasma-apply-wallpaperimage "$full_path" && echo -e "${GREEN}Wallpaper updated${NC}"
+        if plasma-apply-wallpaperimage "$full_path"; then
+            echo -e "${GREEN}Wallpaper updated${NC}"
+        else
+            echo -e "${YELLOW}Warning:${NC} Could not update wallpaper automatically"
+            echo "Please set it manually in System Settings > Appearance > Wallpaper"
+        fi
     elif command -v qdbus6 &> /dev/null; then
         # Try to set via DBus
-        qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
-            "var allDesktops = desktops(); for (i=0; i<allDesktops.length; i++) { d = allDesktops[i]; d.wallpaperPlugin = 'org.kde.image'; d.currentConfigGroup = Array('Wallpaper', 'org.kde.image', 'General'); d.writeConfig('Image', 'file://$full_path') }" \
-            && echo -e "${GREEN}Wallpaper updated${NC}"
+        if qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript \
+            "var allDesktops = desktops(); for (i=0; i<allDesktops.length; i++) { d = allDesktops[i]; d.wallpaperPlugin = 'org.kde.image'; d.currentConfigGroup = Array('Wallpaper', 'org.kde.image', 'General'); d.writeConfig('Image', 'file://$full_path') }"; then
+            echo -e "${GREEN}Wallpaper updated${NC}"
+        else
+            echo -e "${YELLOW}Warning:${NC} Could not update wallpaper automatically"
+            echo "Please set it manually in System Settings > Appearance > Wallpaper"
+        fi
     else
         echo -e "${YELLOW}Warning:${NC} Could not update wallpaper automatically"
         echo "Please set it manually in System Settings > Appearance > Wallpaper"
