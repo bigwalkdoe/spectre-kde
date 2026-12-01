@@ -108,6 +108,8 @@ Helpful first-run tools:
 | `./doctor.sh` | Diagnose dependencies and environment issues |
 | `./health.sh` | Health dashboard |
 | `./system-check.sh` | Combined checks |
+| `./bootstrap.sh` | Unattended bootstrap (deps → apply → verify); `--dry-run`/`--resume` |
+| `scripts/verify-checksums.sh` | Verify vendored assets against `scripts/checksums.lock` |
 | `./fix-issues.sh` | Attempt automated fixes for common issues |
 | `./commands.sh` | Quick command reference |
 | `./install-deps.sh` | Install dependencies (review before running) |
