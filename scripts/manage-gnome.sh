@@ -291,6 +291,34 @@ apply_wallpaper() {
 
 DASH_TO_DOCK_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
 
+apply_clipboard_hygiene() {
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would prune clipboard utilities from dock favorites/autostart"
+        return 0
+    fi
+    # Remove wl-clipboard-based entries from GNOME dock favorites
+    local favs
+    favs="$(gget org.gnome.shell favorite-apps 2>/dev/null || true)"
+    if [ -n "$favs" ]; then
+        local cleaned="$favs"
+        for pat in wl-clipboard wl-copy wl-paste clipman parcellite gpaste; do
+            cleaned="$(printf '%s' "$cleaned" | sed "s/'[^']*${pat}[^']*'[, ]*//g")"
+        done
+        if [ "$cleaned" != "$favs" ]; then
+            gsettings set org.gnome.shell favorite-apps "$cleaned" 2>/dev/null || true
+            log_ok "pruned clipboard utilities from dock favorites"
+        fi
+    fi
+    # Remove clipboard autostart entries that respawn
+    for f in "$HOME/.config/autostart"/*.desktop; do
+        [ -f "$f" ] || continue
+        if grep -qiE 'wl-clipboard|wl-copy|clipman|parcellite|gpaste' "$f"; then
+            rm -f "$f"
+            log_ok "removed clipboard autostart: $(basename "$f")"
+        fi
+    done
+}
+
 apply_dock() {
     if [ ! -d "$DASH_TO_DOCK_SCHEMA_DIR" ]; then
         log_warn "dash-to-dock not installed; skipping dock tuning"
@@ -312,6 +340,7 @@ apply_all() {
     apply_autostart
     apply_flatpak
     apply_wallpaper
+    apply_clipboard_hygiene
     apply_dock
 }
 
