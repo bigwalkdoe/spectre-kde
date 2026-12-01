@@ -302,7 +302,7 @@ apply_clipboard_hygiene() {
     if [ -n "$favs" ]; then
         local cleaned="$favs"
         for pat in wl-clipboard wl-copy wl-paste clipman parcellite gpaste; do
-            cleaned="$(printf '%s' "$cleaned" | sed "s/'[^']*${pat}[^']*'[, ]*//g")"
+            cleaned="$(printf '%s' "$cleaned" | sed -E "s/['\"][^'\"]*${pat}[^'\"]*['\"][, ]*//g")"
         done
         if [ "$cleaned" != "$favs" ]; then
             gsettings set org.gnome.shell favorite-apps "$cleaned" 2>/dev/null || true
