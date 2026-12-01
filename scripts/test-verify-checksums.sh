@@ -8,14 +8,15 @@ ok(){ printf 'ok   %s\n' "$1"; }
 no(){ printf 'FAIL %s\n       %s\n' "$1" "${2:-}"; fails=$((fails + 1)); }
 
 # Good case
-if bash "$ROOT/scripts/verify-checksums.sh" >/tmp/scratchpad/vc.out 2>&1; then ok "checksums pass on clean tree"; else no "clean tree failed: $(cat /tmp/scratchpad/vc.out)"; fi
+mkdir -p "$WORK/scratchpad"
+if bash "$ROOT/scripts/verify-checksums.sh" >"$WORK/scratchpad/vc.out" 2>&1; then ok "checksums pass on clean tree"; else no "clean tree failed: $(cat "$WORK/scratchpad/vc.out")"; fi
 
 # Tamper case
 cp "$ROOT/assets/wallpapers/wavy_lines_v02_5120x2880.png" "$WORK/backup.png" 2>/dev/null || true
 if [ -f "$ROOT/assets/wallpapers/wavy_lines_v02_5120x2880.png" ]; then
   echo tamper >> "$ROOT/assets/wallpapers/wavy_lines_v02_5120x2880.png"
-  if bash "$ROOT/scripts/verify-checksums.sh" >/tmp/scratchpad/vc.out 2>&1; then
-    no "tampered asset not detected"
+  if bash "$ROOT/scripts/verify-checksums.sh" >"$WORK/scratchpad/vc.out" 2>&1; then
+    no "tampered asset not detected: $(cat "$WORK/scratchpad/vc.out")"
   else
     ok "tampered asset detected"
   fi

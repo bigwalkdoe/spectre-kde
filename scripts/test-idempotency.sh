@@ -43,7 +43,8 @@ chmod +x "$WORK/bin/kreadconfig6"
 cp -a "$ROOT" "$WORK/repo" 2>/dev/null || true
 
 run_apply() {
-  HOME="$WORK/home" PATH="$WORK/bin:$PATH" bash "$ROOT/apply.sh" --dark >/tmp/scratchpad/apply.out 2>&1
+  mkdir -p "$WORK/scratchpad"
+  HOME="$WORK/home" PATH="$WORK/bin:$PATH" bash "$ROOT/apply.sh" --dark >"$WORK/scratchpad/apply.out" 2>&1
   echo $?
 }
 
@@ -53,12 +54,12 @@ hash_config() { find "$WORK/home/.config" -type f -print0 | sort -z | xargs -0 s
 echo "=== test-idempotency: first apply ==="
 rc1="$(run_apply)"
 h1="$(hash_config)"
-if [ "$rc1" -eq 0 ]; then ok "first apply exits 0"; else no "first apply failed: $(cat /tmp/scratchpad/apply.out)"; fi
+if [ "$rc1" -eq 0 ]; then ok "first apply exits 0"; else no "first apply failed: $(cat "$WORK/scratchpad/apply.out")"; fi
 
 echo "=== test-idempotency: second apply ==="
 rc2="$(run_apply)"
 h2="$(hash_config)"
-if [ "$rc2" -eq 0 ]; then ok "second apply exits 0 (idempotent)"; else no "second apply failed: $(cat /tmp/scratchpad/apply.out)"; fi
+if [ "$rc2" -eq 0 ]; then ok "second apply exits 0 (idempotent)"; else no "second apply failed: $(cat "$WORK/scratchpad/apply.out")"; fi
 
 if [ "$h1" = "$h2" ]; then ok "config tree identical across applies ($h1)"; else no "config drift: $h1 vs $h2"; fi
 
