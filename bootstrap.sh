@@ -21,6 +21,7 @@ if [ "$DRYRUN" -eq 1 ]; then
 fi
 
 STATE="$HOME/.spectre-bootstrap.state"
+# shellcheck source=/dev/null
 [ "$RESUME" -eq 1 ] && [ -f "$STATE" ] && source "$STATE"
 
 if [ "${STEP_CHECKSUMS:-0}" -eq 0 ]; then

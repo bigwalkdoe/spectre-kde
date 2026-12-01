@@ -16,7 +16,7 @@ PNAME="testprof-$$"
 mkdir -p "$ROOT/profiles/$PNAME"
 printf 'path=${HOME}/foo user=${USER}\n' > "$ROOT/profiles/$PNAME/dock-launchers.list"
 
-OUT="$(HOME=/tmp/fakehome USER=fakeuser bash "$ROOT/scripts/import-profile.sh" "$PNAME" 2>&1)" || true
+HOME=/tmp/fakehome USER=fakeuser bash "$ROOT/scripts/import-profile.sh" "$PNAME" >/dev/null 2>&1 || true
 if grep -q "/tmp/fakehome/foo" "$ROOT/scripts/dock-launchers.list" && grep -q "fakeuser" "$ROOT/scripts/dock-launchers.list"; then
   ok "profile templates resolved to HOME/USER"
 else
