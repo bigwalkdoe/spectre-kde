@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME Settings Daemon Media Keys
+Comment=Handle multimedia and system keys including screen lock (Super+L)
+Exec=/usr/libexec/gsd-media-keys
+OnlyShowIn=GNOME;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

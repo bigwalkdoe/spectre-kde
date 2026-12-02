@@ -7,6 +7,7 @@
 
 # Active entries:
 # (none by default - base profile starts with a clean autostart)
+gnome-settings-daemon.desktop              # GNOME Settings Daemon Media Keys (Super+L screen lock)
 
 # Example entries (uncomment and customize):
 # org.kde.kdeconnect.daemon.desktop        # KDE Connect

@@ -363,6 +363,10 @@ if [ -d "/usr/share/sddm/themes/$SDDM_THEME" ] && [ -f "$ROOT/assets/sddm-theme/
 fi
 echo "Applied enterprise SDDM config to /etc/sddm.conf.d/theme.conf"
 
+say "GNOME Settings Daemon Media Keys: install autostart entry for Super+L screen lock"
+mkdir -p "$HOME/.local/share/applications"
+cp "$ROOT/assets/gnome-settings-daemon.desktop" "$HOME/.local/share/applications/gnome-settings-daemon.desktop" 2>/dev/null || true
+
 say "Autostart: sync from scripts/autostart.list"
 bash "$ROOT/scripts/manage-autostart.sh" || die "autostart sync failed"
 

@@ -10,6 +10,7 @@
 
 # Active entries:
 org.kde.konsole.desktop                    # Terminal (opens on login)
+gnome-settings-daemon.desktop              # GNOME Settings Daemon Media Keys (Super+L screen lock)
 
 # Example entries (uncomment and customize):
 # org.kde.kdeconnect.daemon.desktop        # KDE Connect
