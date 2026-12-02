@@ -673,6 +673,45 @@ else
   echo "SKIP  lock screen shell not installed (system default)"
 fi
 
+echo "--- gnome: screen lock, remote desktop, privacy ---"
+# GNOME settings live behind gsettings and are only readable when the GNOME
+# settings daemon owns the session bus. In a Plasma-only session gsettings
+# returns nothing, so SKIP rather than fail: apply.sh enforces the same keys
+# but they silently no-op there. If gsettings is readable but reports a value
+# that disagrees with the baseline we just applied, that is a real drift.
+if ! command -v gsettings >/dev/null 2>&1; then
+  SKIP "gnome hardening (gsettings not installed)"
+else
+  GN_GET(){
+    # gsettings get returns `'value'` for strings and `TYPE value` (e.g.
+    # `uint32 0`) for typed scalars. Normalize both to the bare value so the
+    # comparison below is type-agnostic.
+    local raw; raw="$(gsettings get "$1" "$2" 2>/dev/null || true)"
+    case "$raw" in
+      \'*) raw="${raw#\'}"; raw="${raw%\'*}" ;;
+      *)   raw="${raw#* }" ;;
+    esac
+    printf '%s\n' "$raw"
+  }
+  GN_CHK(){ # <label> <schema> <key> <want>
+    local have; have="$(GN_GET "$2" "$3")"
+    if [ -z "$have" ]; then
+      SKIP "gnome: $1 ($2::$3 unreadable in this session)"
+    elif [ "$have" = "$4" ]; then
+      echo "PASS  gnome: $1"
+    else
+      echo "FAIL  gnome: $1  (expected '$4', got '$have')"
+      FAILED=$((FAILED + 1))
+    fi
+  }
+  GN_CHK "screen lock enabled"    org.gnome.desktop.screensaver lock-enabled    true
+  GN_CHK "screen lock delay = 0"  org.gnome.desktop.screensaver lock-delay      0
+  GN_CHK "lock screen not disabled" org.gnome.desktop.lockdown disable-lock-screen false
+  GN_CHK "remote desktop RDP off" org.gnome.desktop.remote-desktop.rdp enable   false
+  GN_CHK "remote desktop VNC off" org.gnome.desktop.remote-desktop.vnc enable   false
+  GN_CHK "do not remember recent files" org.gnome.desktop.privacy remember-recent-files false
+fi
+
 echo "--- health (crash-loop + hardware) ---"
 if [ "$HEALTH" -eq 0 ]; then
   echo "SKIP  health checks (--no-health)"

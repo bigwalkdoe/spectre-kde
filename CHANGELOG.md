@@ -20,8 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Mirrors the theme and cursor into `$HOME` and sets Flatpak overrides (Flatpak refuses to share paths under `/usr`)
   - `--dry-run` support; idempotent
 - `scripts/test-manage-gnome.sh`: stubs `gsettings` and `flatpak`, runs entirely in a temp `$HOME`
+- GNOME security hardening added to the `manage-gnome.sh` baseline: screen lock enabled with zero delay, lock screen not disabled, RDP/VNC remote desktop off, "remember recent files" off; each entry warns and skips if its schema is unavailable
+- `verify.sh` now checks the GNOME hardening block (screen lock, remote desktop, privacy) and SKIPs cleanly when `gsettings` cannot reach a session daemon
 
 ### Changed
+- `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
 - **Refactored**: `scripts/enforce-dock-view-settings.sh` now uses shared library for dock panel detection
 - **Refactored**: `scripts/set-dock-view-settings.sh` now uses shared library for PlasmaViews config operations
 - **Refactored**: `apply.sh` now uses shared library for dock panel ID extraction from layout output
