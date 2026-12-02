@@ -109,8 +109,6 @@ done
 
 echo "=== test-manage-gnome: dock multimonitor ==="
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && ok "dock multi-monitor = true" || no "dock multi-monitor not written"
-SM="['all']"
-grep -qFx "org.gnome.shell.extensions.dash-to-dock|show-monitors=${SM}" "$DB" && ok "dock show-monitors = all" || no "dock show-monitors not written"
 
 echo "=== test-manage-gnome: autostart scoping ==="
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do

@@ -771,7 +771,6 @@ if [ -d "$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
     fi
   }
   DOCK_CHK "multi-monitor = true" multi-monitor true
-  DOCK_CHK "show-monitors = all" show-monitors "['all']"
 else
   SKIP "gnome dock multi-monitor (dash-to-dock not installed)"
 fi

@@ -230,7 +230,7 @@ check_dock() {
     [ -d "$DASH_TO_DOCK_SCHEMA_DIR" ] || return 0
     local drift=0
     local have want schema key
-    for spec in "multi-monitor|true" "show-monitors|['all']"; do
+    for spec in "multi-monitor|true"; do
         key="${spec%%|*}"; want="${spec#*|}"
         have="$(GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings get org.gnome.shell.extensions.dash-to-dock "$key" 2>/dev/null || true)"
         case "$have" in
@@ -392,7 +392,6 @@ apply_dock() {
     # every monitor instead of only the primary, so the taskbar is available
     # on each screen rather than split across monitors.
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock multi-monitor true 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock show-monitors "['all']" 2>/dev/null || true
     log_ok "dash-to-dock: autohide (intellihide) + multi-monitor enabled"
 }
 
