@@ -177,6 +177,17 @@ exit 0
 GDBUS
 chmod +x "$WORK/cfgok/gdbus"
 
+# gsettings stub: return baseline values for the GNOME hardening keys so the
+# verify.sh GNOME section reports PASS (not SKIP) in this fixture run.
+stub cfgok gsettings 'case "$3" in
+  lock-enabled) echo "true" ;;
+  lock-delay) echo "uint32 0" ;;
+  disable-lock-screen) echo "false" ;;
+  enable) echo "false" ;;
+  remember-recent-files) echo "false" ;;
+  *) echo "(unset)" ;;
+esac'
+
 # fixture HOME/config
 CFGOK_HOME="$WORK/home-cfgok"
 mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel"
@@ -222,6 +233,19 @@ has "PASS  dock lengthMode = fit (live)" \
 has "PASS  netspeed widget configured (mode=dual labels=false)" \
   "verify reports PASS for compact netspeed config"
 
+has "PASS  gnome: screen lock enabled" \
+  "gnome: screen lock enabled reports PASS"
+has "PASS  gnome: screen lock delay = 0" \
+  "gnome: screen lock delay reports PASS (type-prefixed uint32 normalized)"
+has "PASS  gnome: lock screen not disabled" \
+  "gnome: lock screen not disabled reports PASS"
+has "PASS  gnome: remote desktop RDP off" \
+  "gnome: remote desktop RDP off reports PASS"
+has "PASS  gnome: remote desktop VNC off" \
+  "gnome: remote desktop VNC off reports PASS"
+has "PASS  gnome: do not remember recent files" \
+  "gnome: do not remember recent files reports PASS"
+
 # bad netspeed config case
 set_new cfgbad
 stub cfgbad journalctl 'echo "systemd: Started Session 12 of user deon."'
@@ -249,6 +273,37 @@ RC
 OUT="$(PATH="$WORK/cfgbad:$PATH" HOME="$CFGBAD_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
 has "FAIL  netspeed widget config mismatch for mode=dual labels=false" \
   "verify reports FAIL for non-compact netspeed config"
+
+# drift case: gsettings returns a non-baseline value for lock-enabled, so the
+# GNOME section must report FAIL (drift detected), not PASS.
+set_new cfgdrift
+stub cfgdrift journalctl 'echo "systemd: Started Session 12 of user deon."'
+stub cfgdrift fc-cache 'exit 0'
+for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme plasma-apply-desktoptheme plasma-apply-lookandfeel plasma-apply-wallpaperimage kwriteconfig6 uuidgen flock cmp timeout sddm-greeter-qt6; do
+  case "$cmd" in
+    plasmashell) stub cfgdrift "$cmd" 'if [ "$1" = "--version" ]; then echo "plasmashell 6.3.4"; fi; exit 0' ;;
+    systemctl) stub cfgdrift "$cmd" 'if [ "$1" = "--user" ] && [ "$2" = "is-active" ]; then echo "active"; fi; exit 0' ;;
+    *) stub cfgdrift "$cmd" 'exit 0' ;;
+  esac
+done
+cp "$WORK/cfgok/kreadconfig6" "$WORK/cfgdrift/kreadconfig6"
+cp "$WORK/cfgok/gdbus" "$WORK/cfgdrift/gdbus"
+# gsettings stub: lock-enabled is false (drifted from baseline true)
+stub cfgdrift gsettings 'case "$3" in
+  lock-enabled) echo "false" ;;
+  lock-delay) echo "uint32 0" ;;
+  disable-lock-screen) echo "false" ;;
+  enable) echo "false" ;;
+  remember-recent-files) echo "false" ;;
+  *) echo "(unset)" ;;
+esac'
+CFGDRIFT_HOME="$WORK/home-cfgdrift"
+mkdir -p "$CFGDRIFT_HOME/.config"
+cp "$CFGOK_HOME/.config/plasmashellrc" "$CFGDRIFT_HOME/.config/plasmashellrc"
+cp "$CFGOK_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$CFGDRIFT_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+OUT="$(PATH="$WORK/cfgdrift:$PATH" HOME="$CFGDRIFT_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "FAIL  gnome: screen lock enabled  (expected 'true', got 'false')" \
+  "gnome: drifted screen lock reports FAIL"
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then
