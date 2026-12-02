@@ -67,6 +67,13 @@ BASELINE=(
 "org.gnome.desktop.remote-desktop.vnc|enable|false"
 "org.gnome.desktop.privacy|remember-recent-files|false"
 "org.gnome.desktop.session|idle-delay|300"
+
+# --- Multimonitor -------------------------------------------------------------
+# Multi-monitor workspace behavior. workspaces-only-on-primary=false gives
+# each monitor its own independent set of workspaces (the flexible multimonitor
+# default); true confines workspaces to the primary monitor. Each entry warns
+# and skips if its schema is unavailable on the target machine.
+"org.gnome.mutter|workspaces-only-on-primary|false"
 )
 
 # Curated set. Entries that are not installed are still written to the gsettings

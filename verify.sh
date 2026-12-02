@@ -704,7 +704,7 @@ else
   echo "SKIP  lock screen shell not installed (system default)"
 fi
 
-echo "--- gnome: screen lock, remote desktop, privacy ---"
+echo "--- gnome: screen lock, remote desktop, privacy, multimonitor ---"
 # GNOME settings live behind gsettings and are only readable when the GNOME
 # settings daemon owns the session bus. In a Plasma-only session gsettings
 # returns nothing, so SKIP rather than fail: apply.sh enforces the same keys
@@ -743,6 +743,7 @@ else
   GN_CHK "remote desktop VNC off" org.gnome.desktop.remote-desktop.vnc enable   false
   GN_CHK "do not remember recent files" org.gnome.desktop.privacy remember-recent-files false
   GN_CHK "session idle delay = 300s" org.gnome.desktop.session idle-delay      300
+  GN_CHK "workspaces only on primary = false" org.gnome.mutter workspaces-only-on-primary false
 fi
 
 echo "--- health (crash-loop + hardware) ---"

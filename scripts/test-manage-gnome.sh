@@ -97,7 +97,8 @@ for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
             'org.gnome.desktop.remote-desktop.rdp|enable=false' \
             'org.gnome.desktop.remote-desktop.vnc|enable=false' \
             'org.gnome.desktop.privacy|remember-recent-files=false' \
-            'org.gnome.desktop.session|idle-delay=300'; do
+            'org.gnome.desktop.session|idle-delay=300' \
+            'org.gnome.mutter|workspaces-only-on-primary=false'; do
   schema="${spec%%|*}"; rest="${spec#*|}"; key="${rest%%=*}"; val="${rest##*=}"
   grep -qx "${schema}|${key}=${val}" "$DB" && ok "hardening ${key} = ${val}" \
     || no "hardening ${key} = ${val} not written"
@@ -134,7 +135,14 @@ sed -i 's/^org.gnome.desktop.screensaver|lock-enabled=.*/org.gnome.desktop.scree
 if run check >/dev/null 2>&1; then no "check passed despite hardening drift"; else ok "check catches hardening drift"; fi
 # Restore so subsequent checks pass.
 sed -i 's/^org.gnome.desktop.screensaver|lock-enabled=.*/org.gnome.desktop.screensaver|lock-enabled=true/' "$DB"
-if run check >/dev/null 2>&1; then ok "check passes after restore"; else no "check failing after restore"; fi
+
+echo "=== test-manage-gnome: check detects multimonitor drift ==="
+# Flip the multimonitor key away from baseline, then check should fail.
+sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=true/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite multimonitor drift"; else ok "check catches multimonitor drift"; fi
+# Restore so subsequent checks pass.
+sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=false/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after multimonitor restore"; else no "check failing after multimonitor restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"
