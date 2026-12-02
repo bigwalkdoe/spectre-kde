@@ -63,10 +63,12 @@ BASELINE=(
 "org.gnome.desktop.screensaver|lock-delay|0"
 "org.gnome.desktop.screensaver|idle-activation-enabled|true"
 "org.gnome.desktop.lockdown|disable-lock-screen|false"
+"org.gnome.desktop.lockdown|disable-user-switching|true"
 "org.gnome.desktop.remote-desktop.rdp|enable|false"
 "org.gnome.desktop.remote-desktop.vnc|enable|false"
 "org.gnome.desktop.privacy|remember-recent-files|false"
 "org.gnome.desktop.session|idle-delay|300"
+"org.gnome.desktop.notifications|show-in-lock-screen|false"
 
 # --- Multimonitor -------------------------------------------------------------
 # Multi-monitor workspace behavior. workspaces-only-on-primary=false gives

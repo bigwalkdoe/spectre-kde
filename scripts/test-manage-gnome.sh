@@ -97,10 +97,12 @@ for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
             'org.gnome.desktop.screensaver|lock-delay=0' \
             'org.gnome.desktop.screensaver|idle-activation-enabled=true' \
             'org.gnome.desktop.lockdown|disable-lock-screen=false' \
+            'org.gnome.desktop.lockdown|disable-user-switching=true' \
             'org.gnome.desktop.remote-desktop.rdp|enable=false' \
             'org.gnome.desktop.remote-desktop.vnc|enable=false' \
             'org.gnome.desktop.privacy|remember-recent-files=false' \
             'org.gnome.desktop.session|idle-delay=300' \
+            'org.gnome.desktop.notifications|show-in-lock-screen=false' \
             'org.gnome.mutter|workspaces-only-on-primary=false'; do
   schema="${spec%%|*}"; rest="${spec#*|}"; key="${rest%%=*}"; val="${rest##*=}"
   grep -qx "${schema}|${key}=${val}" "$DB" && ok "hardening ${key} = ${val}" \

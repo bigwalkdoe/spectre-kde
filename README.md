@@ -151,7 +151,7 @@ Most components can be managed independently via `scripts/manage-*.sh`:
 | `scripts/manage-icons.sh` | Icon theme |
 | `scripts/manage-cursor.sh` | Cursor theme and size |
 | `scripts/manage-gtk.sh` | GTK 3/4 theme integration |
-| `scripts/manage-gnome.sh` | GNOME baseline (`status`/`apply`/`check`): gsettings theme/fonts/cursor, curated extension set, Plasma-only autostart scoping, Flatpak theme+cursor sharing, wallpaper, security hardening (screen lock incl. idle activation + delay, remote desktop off, privacy, session idle timeout), multimonitor workspace behavior (mutter workspaces-only-on-primary, dash-to-dock multi-monitor/show-monitors) |
+| `scripts/manage-gnome.sh` | GNOME baseline (`status`/`apply`/`check`): gsettings theme/fonts/cursor, curated extension set, Plasma-only autostart scoping, Flatpak theme+cursor sharing, wallpaper, security hardening (screen lock incl. idle activation + delay, remote desktop off, privacy, session idle timeout, user switching off, notifications off on lock screen), multimonitor workspace behavior (mutter workspaces-only-on-primary, dash-to-dock multi-monitor) |
 | `scripts/manage-splash.sh` | Plasma splash screen theme |
 | `scripts/manage-sddm.sh` | SDDM login screen status/install/reinstall helpers |
 | `scripts/manage-power.sh` | Power profiles (performance/balanced/power saver) |
