@@ -89,6 +89,18 @@ grep -qx 'org.gnome.desktop.interface|cursor-size=24' "$DB" && ok "cursor-size w
 grep -qx 'org.gnome.desktop.interface|font-name=Noto Sans 10' "$DB" && ok "spaced font value written" || no "font value not written"
 grep -qx 'org.gnome.shell.extensions.user-theme|name=Orchis-Dark' "$DB" && ok "user-theme written" || no "user-theme not written"
 
+echo "=== test-manage-gnome: security hardening ==="
+for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
+            'org.gnome.desktop.screensaver|lock-delay=0' \
+            'org.gnome.desktop.lockdown|disable-lock-screen=false' \
+            'org.gnome.desktop.remote-desktop.rdp|enable=false' \
+            'org.gnome.desktop.remote-desktop.vnc|enable=false' \
+            'org.gnome.desktop.privacy|remember-recent-files=false'; do
+  schema="${spec%%|*}"; rest="${spec#*|}"; key="${rest%%=*}"; val="${rest##*=}"
+  grep -qx "${schema}|${key}=${val}" "$DB" && ok "hardening ${key} = ${val}" \
+    || no "hardening ${key} = ${val} not written"
+done
+
 echo "=== test-manage-gnome: autostart scoping ==="
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
   f="$WORK/.config/autostart/$n.desktop"
@@ -113,6 +125,14 @@ grep -q 'picture-uri=file://.*spectre-desktop' "$DB" && ok "picture-uri written"
 
 echo "=== test-manage-gnome: check after apply ==="
 if run check >/dev/null 2>&1; then ok "check passes after apply"; else no "check still failing after apply"; fi
+
+echo "=== test-manage-gnome: check detects hardening drift ==="
+# Flip a hardening key away from baseline in the stub DB, then check should fail.
+sed -i 's/^org.gnome.desktop.screensaver|lock-enabled=.*/org.gnome.desktop.screensaver|lock-enabled=false/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite hardening drift"; else ok "check catches hardening drift"; fi
+# Restore so subsequent checks pass.
+sed -i 's/^org.gnome.desktop.screensaver|lock-enabled=.*/org.gnome.desktop.screensaver|lock-enabled=true/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after restore"; else no "check failing after restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"

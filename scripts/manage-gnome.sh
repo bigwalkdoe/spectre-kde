@@ -36,6 +36,9 @@ WALLPAPER_DIR="$HOME/.local/share/backgrounds/spectre-desktop"
 
 # --- Baseline ---------------------------------------------------------------
 # schema|key|value. Keep in sync with README's GNOME section.
+# The first block is the look-and-feel baseline; the block below it is the
+# security hardening baseline (screen lock, remote desktop, privacy). Each is
+# skipped with a warn if its schema/key is unavailable on the target machine.
 BASELINE=(
 "org.gnome.desktop.interface|gtk-theme|Orchis-Dark"
 "org.gnome.desktop.interface|icon-theme|FairyWren_Dark"
@@ -51,6 +54,14 @@ BASELINE=(
 "org.gnome.desktop.interface|enable-hot-corners|false"
 "org.gnome.desktop.wm.preferences|button-layout|icon:minimize,maximize,close"
 "org.gnome.shell.extensions.user-theme|name|Orchis-Dark"
+
+# --- Security hardening -------------------------------------------------------
+"org.gnome.desktop.screensaver|lock-enabled|true"
+"org.gnome.desktop.screensaver|lock-delay|0"
+"org.gnome.desktop.lockdown|disable-lock-screen|false"
+"org.gnome.desktop.remote-desktop.rdp|enable|false"
+"org.gnome.desktop.remote-desktop.vnc|enable|false"
+"org.gnome.desktop.privacy|remember-recent-files|false"
 )
 
 # Curated set. Entries that are not installed are still written to the gsettings
