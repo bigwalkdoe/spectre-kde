@@ -728,6 +728,40 @@ else
   echo "SKIP  cross-desktop: vendored wallpaper missing"
 fi
 
+echo "--- accessibility: high contrast, text scaling, screen reader ---"
+# Accessibility settings (manage-accessibility.sh) applied per-desktop via
+# gsettings (GNOME) and kwriteconfig6 (Plasma). Each check SKIPs gracefully
+# when its tool/schema is unavailable.
+ACC_CONF="$ROOT/config/applied-accessibility.conf"
+
+if command -v gsettings >/dev/null 2>&1; then
+  GHC="$(gsettings get org.gnome.desktop.interface high-contrast 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
+  GTS="$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
+  GRE="$(gsettings get org.gnome.desktop.a11y.applications screen-reader-enabled 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
+  if [ "$GHC" = "(unavailable)" ] || [ "$GTS" = "(unavailable)" ] || [ "$GRE" = "(unavailable)" ]; then
+    echo "SKIP  accessibility: some GNOME schemas unavailable"
+  else
+    CHK "accessibility: GNOME high-contrast" "false" "$GHC"
+    CHK "accessibility: GNOME text-scaling-factor" "1.0" "$GTS"
+    CHK "accessibility: GNOME screen-reader-enabled" "false" "$GRE"
+  fi
+else
+  echo "SKIP  accessibility: gsettings unavailable (GNOME checks skipped)"
+fi
+
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+  PAE="$(kreadconfig6 --file kdeglobals --group Accessibility --key Enabled 2>/dev/null || echo "(unavailable)")"
+  PAC="$(kreadconfig6 --file kdeglobals --group Accessibility --key Contrast 2>/dev/null || echo "(unavailable)")"
+  if [ "$PAE" = "(unavailable)" ] || [ "$PAC" = "(unavailable)" ]; then
+    echo "SKIP  accessibility: some Plasma keys unavailable"
+  else
+    CHK "accessibility: Plasma Accessibility Enabled" "true" "$PAE"
+    CHK "accessibility: Plasma Accessibility Contrast" "0" "$PAC"
+  fi
+else
+  echo "SKIP  accessibility: kwriteconfig6 unavailable (Plasma checks skipped)"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"

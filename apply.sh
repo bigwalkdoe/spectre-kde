@@ -640,6 +640,13 @@ say "Cross-desktop: sync wallpaper + theme consistency (GNOME <-> Plasma)"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-cross-desktop.sh" apply || die "cross-desktop apply failed"
 
+say "Accessibility: high contrast, text scaling, screen reader (GNOME + Plasma)"
+# Accessibility settings are applied per-desktop via gsettings (GNOME) and
+# kwriteconfig6 (Plasma). Each entry warns and skips if its tool/schema is
+# unavailable — never dies. DRY_RUN is forwarded so --dry-run changes nothing.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-accessibility.sh" apply || die "accessibility apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several
