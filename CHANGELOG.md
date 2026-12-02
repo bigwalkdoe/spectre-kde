@@ -41,6 +41,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - One canonical wallpaper installed to GNOME's background dir and symlinked into Plasma's wallpaper dir, so both sessions show the same image
   - Theme alignment verified: GNOME color-schema (prefer-dark/prefer-light) matches Plasma's DefaultDarkLookAndFeel (Orchis-dark/Orchis)
   - Warns and skips if vendored wallpaper absent; respects DRY_RUN; idempotent
+- Cross-desktop accessibility layer (`scripts/manage-accessibility.sh` + `config/applied-accessibility.conf`):
+  - GNOME (via gsettings): high-contrast, text-scaling-factor, screen-reader-enabled
+  - Plasma (via kwriteconfig6): Accessibility Enabled, Contrast
+  - Each entry warns and skips if its tool/schema is unavailable; respects DRY_RUN; idempotent
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
@@ -52,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Terminal**: Konsole is now the default terminal (`TerminalApplication`/`TerminalService`) enforced by `apply.sh`, and Terminator is no longer pinned in the dock snapshot or autostart list
 - `apply.sh` gains a "Plasma extras" section that invokes all seven new component managers after Power Management and before Notifications; `backup.sh`/`restore-backup.sh` AFFECTED lists cover the new `~/.config` files (`konsolerc`, `krunnerrc`, `kcm_touchpadrc`, `eventscansrc`) so rollback is exact; `verify.sh` gains drift checks for each subsystem, SKIPping gracefully when the target config is absent
 - `apply.sh` gains a "Cross-desktop" section after Plasma wallpaper that runs `manage-cross-desktop.sh apply` (forwarding DRY_RUN); `verify.sh` gains cross-desktop drift checks for wallpaper sync (canonical present, Plasma symlinked, symlink target correct) and theme alignment (GNOME color-schema <-> Plasma DefaultDarkLookAndFeel)
+- `apply.sh` gains an "Accessibility" section that runs `manage-accessibility.sh apply` (forwarding DRY_RUN); `verify.sh` gains accessibility drift checks for GNOME (high-contrast, text-scaling-factor, screen-reader-enabled) and Plasma (Accessibility Enabled, Contrast), SKIPping gracefully when tools/schemas are unavailable
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
