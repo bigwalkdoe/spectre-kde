@@ -71,11 +71,12 @@ BASELINE=(
 "org.gnome.desktop.notifications|show-in-lock-screen|false"
 
 # --- Multimonitor -------------------------------------------------------------
-# Multi-monitor workspace behavior. workspaces-only-on-primary=false gives
-# each monitor its own independent set of workspaces (the flexible multimonitor
-# default); true confines workspaces to the primary monitor. Each entry warns
-# and skips if its schema is unavailable on the target machine.
-"org.gnome.mutter|workspaces-only-on-primary|false"
+# Multi-monitor workspace behavior. workspaces-only-on-primary=true confines
+# workspaces to the primary monitor (default GNOME behavior, most stable for
+# production multi-monitor setups where hot-plugging monitors should not
+# reshuffle workspaces). Each entry warns and skips if its schema is unavailable
+# on the target machine.
+"org.gnome.mutter|workspaces-only-on-primary|true"
 
 # --- Login screen (GDM) -------------------------------------------------------
 # Production hardening for the GNOME login screen: hide the user list so users
@@ -240,7 +241,7 @@ check_dock() {
     [ -d "$DASH_TO_DOCK_SCHEMA_DIR" ] || return 0
     local drift=0
     local have want schema key
-    for spec in "multi-monitor|true"; do
+    for spec in "multi-monitor|true" "dock-fixed|true" "autohide|false" "intellihide|false"; do
         key="${spec%%|*}"; want="${spec#*|}"
         have="$(GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings get org.gnome.shell.extensions.dash-to-dock "$key" 2>/dev/null || true)"
         case "$have" in
@@ -392,17 +393,17 @@ apply_dock() {
         return 0
     fi
     if [ "$DRY_RUN" = 1 ]; then
-        echo "would enable dash-to-dock autohide/intellihide and multi-monitor"
+        echo "would enable dash-to-dock fixed dock + multi-monitor"
         return 0
     fi
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide true 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true 2>/dev/null || true
     # Multi-monitor: show the dock (and therefore running/unpinned apps) on
     # every monitor instead of only the primary, so the taskbar is available
     # on each screen rather than split across monitors.
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock multi-monitor true 2>/dev/null || true
-    log_ok "dash-to-dock: autohide (intellihide) + multi-monitor enabled"
+    log_ok "dash-to-dock: fixed dock + autohide off + multi-monitor enabled"
 }
 
 apply_all() {

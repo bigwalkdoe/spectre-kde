@@ -103,7 +103,7 @@ for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
             'org.gnome.desktop.privacy|remember-recent-files=false' \
             'org.gnome.desktop.session|idle-delay=300' \
             'org.gnome.desktop.notifications|show-in-lock-screen=false' \
-            'org.gnome.mutter|workspaces-only-on-primary=false' \
+            'org.gnome.mutter|workspaces-only-on-primary=true' \
             'org.gnome.login-screen|disable-user-list=true' \
             'org.gnome.login-screen|banner-message-enable=true' \
             'org.gnome.login-screen|banner-message-text=Authorized users only. All activity is monitored and logged.'; do
@@ -114,6 +114,9 @@ done
 
 echo "=== test-manage-gnome: dock multimonitor ==="
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && ok "dock multi-monitor = true" || no "dock multi-monitor not written"
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=true' "$DB" && ok "dock dock-fixed = true" || no "dock dock-fixed not written"
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=false' "$DB" && ok "dock autohide = false" || no "dock autohide not written"
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|intellihide=false' "$DB" && ok "dock intellihide = false" || no "dock intellihide not written"
 
 echo "=== test-manage-gnome: autostart scoping ==="
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
@@ -149,10 +152,10 @@ sed -i 's/^org.gnome.desktop.screensaver|lock-enabled=.*/org.gnome.desktop.scree
 
 echo "=== test-manage-gnome: check detects multimonitor drift ==="
 # Flip the multimonitor key away from baseline, then check should fail.
-sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=true/' "$DB"
+sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=false/' "$DB"
 if run check >/dev/null 2>&1; then no "check passed despite multimonitor drift"; else ok "check catches multimonitor drift"; fi
 # Restore so subsequent checks pass.
-sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=false/' "$DB"
+sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=true/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after multimonitor restore"; else no "check failing after multimonitor restore"; fi
 
 echo "=== test-manage-gnome: check detects dock multimonitor drift ==="
@@ -160,6 +163,18 @@ sed -i 's/^org.gnome.shell.extensions.dash-to-dock|multi-monitor=.*/org.gnome.sh
 if run check >/dev/null 2>&1; then no "check passed despite dock multimonitor drift"; else ok "check catches dock multimonitor drift"; fi
 sed -i 's/^org.gnome.shell.extensions.dash-to-dock|multi-monitor=.*/org.gnome.shell.extensions.dash-to-dock|multi-monitor=true/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after dock multimonitor restore"; else no "check failing after dock multimonitor restore"; fi
+
+echo "=== test-manage-gnome: check detects dock-fixed drift ==="
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|dock-fixed=.*/org.gnome.shell.extensions.dash-to-dock|dock-fixed=false/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite dock-fixed drift"; else ok "check catches dock-fixed drift"; fi
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|dock-fixed=.*/org.gnome.shell.extensions.dash-to-dock|dock-fixed=true/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after dock-fixed restore"; else no "check failing after dock-fixed restore"; fi
+
+echo "=== test-manage-gnome: check detects dock autohide/intellihide drift ==="
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=true/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite autohide drift"; else ok "check catches autohide drift"; fi
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=false/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after autohide restore"; else no "check failing after autohide restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"

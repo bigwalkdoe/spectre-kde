@@ -745,7 +745,7 @@ else
   GN_CHK "do not remember recent files" org.gnome.desktop.privacy remember-recent-files false
   GN_CHK "session idle delay = 300s" org.gnome.desktop.session idle-delay      300
   GN_CHK "notifications off on lock screen" org.gnome.desktop.notifications show-in-lock-screen false
-  GN_CHK "workspaces only on primary = false" org.gnome.mutter workspaces-only-on-primary false
+  GN_CHK "workspaces only on primary = true" org.gnome.mutter workspaces-only-on-primary true
   GN_CHK "login screen user list hidden" org.gnome.login-screen disable-user-list true
   GN_CHK "login screen banner enabled" org.gnome.login-screen banner-message-enable true
   GN_CHK "login screen banner text" org.gnome.login-screen banner-message-text "Authorized users only. All activity is monitored and logged."
@@ -776,6 +776,9 @@ if [ -d "$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
     fi
   }
   DOCK_CHK "multi-monitor = true" multi-monitor true
+  DOCK_CHK "dock fixed = true" dock-fixed true
+  DOCK_CHK "dock autohide off" autohide false
+  DOCK_CHK "dock intellihide off" intellihide false
 else
   SKIP "gnome dock multi-monitor (dash-to-dock not installed)"
 fi
