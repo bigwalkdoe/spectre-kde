@@ -762,6 +762,49 @@ else
   echo "SKIP  accessibility: kwriteconfig6 unavailable (Plasma checks skipped)"
 fi
 
+echo "--- Flatpak sandbox permissions ---"
+# Flatpak per-app overrides (manage-flatpak.sh). Each check SKIPs gracefully
+# when flatpak is not installed or an app is not installed.
+if command -v flatpak >/dev/null 2>&1; then
+  FP_CONF="$ROOT/config/applied-flatpak-permissions.conf"
+  if [ -f "$FP_CONF" ]; then
+    fp_drifted=0
+    for fp_app in $(awk '/^\[/ { gsub(/[\[\]]/, ""); print }' "$FP_CONF" 2>/dev/null); do
+      # Skip apps not installed
+      if ! flatpak list --app --columns=application 2>/dev/null | grep -qx "$fp_app"; then
+        SKIP "flatpak: $fp_app not installed"
+        continue
+      fi
+      for fp_key in $(awk -v sec="[$fp_app]" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && /=/ { sub("=.*", ""); print }
+        ' "$FP_CONF" 2>/dev/null); do
+        fp_want="$(awk -v sec="[$fp_app]" -v k="^${fp_key}=" '
+            $0 == sec { insec=1; next }
+            /^\[/     { insec=0 }
+            insec && $0 ~ k { sub(k, ""); print; exit }
+          ' "$FP_CONF" 2>/dev/null)"
+        fp_live="$(flatpak info --show-permissions "$fp_app" 2>/dev/null | tr ',' '\n' | grep "^${fp_key}=" | head -1 | cut -d= -f2- || true)"
+        if [ -z "$fp_live" ]; then
+          CHK "flatpak: $fp_app $fp_key" "$fp_want" "(unset)"
+          fp_drifted=1
+        elif [ "$fp_live" != "$fp_want" ]; then
+          CHK "flatpak: $fp_app $fp_key" "$fp_want" "$fp_live"
+          fp_drifted=1
+        fi
+      done
+    done
+    if [ "$fp_drifted" -eq 0 ]; then
+      echo "PASS  Flatpak matches baseline"
+    fi
+  else
+    SKIP "flatpak: config/applied-flatpak-permissions.conf missing"
+  fi
+else
+  SKIP "flatpak: flatpak not installed"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"

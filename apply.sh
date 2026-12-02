@@ -647,6 +647,13 @@ say "Accessibility: high contrast, text scaling, screen reader (GNOME + Plasma)"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-accessibility.sh" apply || die "accessibility apply failed"
 
+say "Flatpak sandbox permissions (per-app overrides)"
+# Flatpak overrides are applied per-app via `flatpak override --user`.
+# Each entry warns and skips if flatpak is not installed or an app is missing.
+# DRY_RUN is forwarded so --dry-run changes nothing.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-flatpak.sh" apply || die "flatpak apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several
