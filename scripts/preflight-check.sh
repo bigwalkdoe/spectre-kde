@@ -149,6 +149,31 @@ if [ -f "$TOPBAR_CFG" ]; then
 fi
 echo ""
 
+# --- GNOME session baseline drift ---
+# apply.sh enforces the GNOME baseline (scripts/manage-gnome.sh apply), so
+# drift here is remediated by apply — it never blocks a Plasma apply. Report it
+# as a warning so the operator is aware before applying, not as a hard failure.
+# Skip entirely when manage-gnome.sh isn't present (e.g. partial checkouts).
+echo -e "${BOLD}[GNOME session baseline]${NC}"
+if [ -f "$ROOT/scripts/manage-gnome.sh" ]; then
+    GN_CHECK_OUT="$(bash "$ROOT/scripts/manage-gnome.sh" check 2>&1)" || GN_RC=$?
+    GN_RC="${GN_RC:-0}"
+    if [ "$GN_RC" -eq 0 ]; then
+      ok "GNOME baseline matches (no drift)"
+    else
+      if printf '%s\n' "$GN_CHECK_OUT" | grep -q 'drift:'; then
+        warn "GNOME baseline drift detected (apply.sh will remediate):"
+        printf '%s\n' "$GN_CHECK_OUT" | grep '^  ' | sed 's/^/    /' | head -8
+      else
+        warn "GNOME baseline could not be assessed (gsettings unreachable in this session)"
+      fi
+    fi
+else
+    # manage-gnome.sh not present (partial checkout) — nothing to assess
+    :
+fi
+echo ""
+
 # --- Disk space / permissions ---
 echo -e "${BOLD}[Permissions & Space]${NC}"
 if [ -w "$HOME/.config" ]; then

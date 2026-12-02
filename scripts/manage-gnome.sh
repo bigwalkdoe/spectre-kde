@@ -98,7 +98,19 @@ PLASMA_ONLY_AUTOSTART=(
 
 # --- Helpers ----------------------------------------------------------------
 gget()  { gsettings get "$1" "$2" 2>/dev/null || true; }
-gnorm() { printf '%s' "$1" | sed -e "s/^'//" -e "s/'$//"; }
+# Normalize a gsettings value for comparison: strip surrounding quotes and a
+# gsettings type prefix (e.g. "uint32 0" -> "0", "int32 300" -> "300").
+# String values are always quoted by gsettings, so stripping the prefix only
+# ever touches unquoted booleans/integers; lowercase multi-word strings are
+# quoted and therefore unaffected.
+gnorm() {
+    local v="$1"
+    v="$(printf '%s' "$v" | sed -e "s/^'//" -e "s/'$//")"
+    case "$v" in
+        [a-z]*' '*) v="${v#* }" ;;
+    esac
+    printf '%s\n' "$v"
+}
 
 find_theme() {
     local name="$1" dir
