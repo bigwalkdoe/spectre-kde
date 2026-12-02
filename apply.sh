@@ -50,14 +50,15 @@ if [ "$DRYRUN" -eq 1 ]; then
   echo "  5. Install KWin window rules from config/applied-kwinrulesrc.conf"
   echo "  6. Configure GTK 3/4 themes"
   echo "  7. Configure SDDM, autostart, baloo, power management, notifications"
-  echo "  8. Apply global shortcuts config"
-  echo "  9. Convert desktop to clean containment (no icons)"
-  echo " 10. Restart plasmashell"
-  echo " 11. Apply panel layout (top bar + dock) via Plasma scripting API"
-  echo " 12. Curate system tray"
-  echo " 13. Set panel visibility to dodge windows"
-  echo " 14. Install/set wallpaper"
-  echo " 15. Run verification (pass 1 + pass 2)"
+  echo "  8. Apply GNOME baseline + security hardening (scripts/manage-gnome.sh)"
+  echo "  9. Apply global shortcuts config"
+  echo " 10. Convert desktop to clean containment (no icons)"
+  echo " 11. Restart plasmashell"
+  echo " 12. Apply panel layout (top bar + dock) via Plasma scripting API"
+  echo " 13. Curate system tray"
+  echo " 14. Set panel visibility to dodge windows"
+  echo " 15. Install/set wallpaper"
+  echo " 16. Run verification (pass 1 + pass 2)"
   echo ""
   bash "$ROOT/scripts/preflight-check.sh" "$MODE" || true
   echo ""
@@ -364,6 +365,17 @@ echo "Applied enterprise SDDM config to /etc/sddm.conf.d/theme.conf"
 
 say "Autostart: sync from scripts/autostart.list"
 bash "$ROOT/scripts/manage-autostart.sh" || die "autostart sync failed"
+
+say "GNOME: baseline + security hardening (scripts/manage-gnome.sh)"
+# Apply the GNOME session baseline: look-and-feel (theme/fonts/cursor), the
+# security hardening block (screen lock, remote desktop off, privacy), curated
+# extensions, Plasma-only autostart scoping, Flatpak theme/cursor sharing,
+# GNOME wallpaper, clipboard hygiene, and dash-to-dock autohide.
+# Safe on a Plasma session: gsettings for GNOME schemas no-op when the GNOME
+# settings daemon isn't running, and manage-gnome.sh warns instead of failing
+# on unavailable schemas. DRY_RUN is forwarded so --dry-run changes nothing.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-gnome.sh" apply || die "GNOME baseline apply failed"
 
 say "Theme toggle: install desktop entry"
 mkdir -p "$HOME/.local/share/applications"
