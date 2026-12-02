@@ -785,6 +785,29 @@ if [ -d "$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
   DOCK_CHK "dock fixed = true" dock-fixed true
   DOCK_CHK "dock autohide off" autohide false
   DOCK_CHK "dock intellihide off" intellihide false
+
+  # Verify GNOME dock favorites match dock-launchers.list — if someone removed
+  # an app from favorites manually, apply.sh will restore it on next run, but
+  # verify should catch the drift now.
+  RESOLVED="$(bash "$ROOT/scripts/resolve-launchers.sh" "$ROOT/scripts/dock-launchers.list" 2>/dev/null || true)"
+  if [ -n "$RESOLVED" ]; then
+    CURRENT_FAVS="$(gsettings get org.gnome.shell favorite-apps 2>/dev/null || true)"
+    # RESOLVED is comma-separated "applications:id1,applications:id2,..." on one line
+    OLD_IFS="$IFS"; IFS=','
+    MISSING=0
+    for entry in $RESOLVED; do
+      id="${entry#applications:}"
+      [ -z "$id" ] && continue
+      case "$CURRENT_FAVS" in
+        *"$id"*) ;;
+        *) echo "FAIL  gnome dock: favorite missing '$id'"; FAILED=$((FAILED + 1)); MISSING=$((MISSING + 1)) ;;
+      esac
+    done
+    IFS="$OLD_IFS"
+    if [ "$MISSING" -eq 0 ]; then
+      echo "PASS  gnome dock: favorites match dock-launchers.list"
+    fi
+  fi
 else
   SKIP "gnome dock multi-monitor (dash-to-dock not installed)"
 fi
