@@ -124,6 +124,24 @@ grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=true' "$DB" && ok "
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=false' "$DB" && ok "dock autohide = false" || no "dock autohide not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|intellihide=false' "$DB" && ok "dock intellihide = false" || no "dock intellihide not written"
 
+echo "=== test-manage-gnome: dock pins ==="
+# Apply syncs dock-launchers.list to GNOME favorites.
+run apply >/dev/null 2>&1
+# All resolved entries should be written as favorite-apps.
+if grep -q "org.gnome.shell|favorite-apps=.*org.kde.dolphin.desktop" "$DB"; then ok "dock pins: dolphin in favorites"; else no "dock pins: dolphin not in favorites"; fi
+if grep -q "org.gnome.shell|favorite-apps=.*org.gnome.TextEditor.desktop" "$DB"; then ok "dock pins: gnome text editor in favorites"; else no "dock pins: gnome text editor not in favorites"; fi
+if grep -q "org.gnome.shell|favorite-apps=.*com.obsproject.Studio.desktop" "$DB"; then ok "dock pins: OBS Studio in favorites"; else no "dock pins: OBS Studio not in favorites"; fi
+# VS Code (not installed) must NOT be in favorites.
+if grep -q "org.gnome.shell|favorite-apps=.*com.microsoft.VSCode.desktop" "$DB"; then no "dock pins: VS Code should not be in favorites"; else ok "dock pins: VS Code excluded (not installed)"; fi
+
+echo "=== test-manage-gnome: check detects dock pins drift ==="
+# Remove one favorite from the stub DB, then check should fail.
+sed -i "/^org.gnome.shell|favorite-apps=/s/'org.kde.dolphin.desktop', //" "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite dock pins drift"; else ok "check catches dock pins drift"; fi
+# Restore by re-applying.
+run apply >/dev/null 2>&1
+if run check >/dev/null 2>&1; then ok "check passes after dock pins restore"; else no "check failing after dock pins restore"; fi
+
 echo "=== test-manage-gnome: autostart scoping ==="
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
   f="$WORK/.config/autostart/$n.desktop"
@@ -198,7 +216,7 @@ printf 'org.gnome.shell|favorite-apps=[\"wl-clipboard.desktop\", \"firefox.deskt
 # seed an autostart entry
 mkdir -p "$WORK/.config/autostart"
 printf '[Desktop Entry]\nExec=wl-copy\n' > "$WORK/.config/autostart/wl-clipboard.desktop"
-run apply >/dev/null 2>&1
+run apply >"$WORK/apply2.log" 2>&1; echo '=== favorite-apps in DB ==='; grep 'favorite-apps' "\$DB" || echo 'NO favorite-apps'
 if ! grep -q 'wl-clipboard' "$DB"; then ok "clipboard utility pruned from favorites"; else no "clipboard utility still in favorites"; fi
 if [ ! -f "$WORK/.config/autostart/wl-clipboard.desktop" ]; then ok "clipboard autostart removed"; else no "clipboard autostart not removed"; fi
 

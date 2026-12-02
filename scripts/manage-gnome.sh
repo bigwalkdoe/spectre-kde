@@ -272,6 +272,28 @@ check_dock() {
     return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
 }
 
+check_dock_pins() {
+    [ -d "$DASH_TO_DOCK_SCHEMA_DIR" ] || return 0
+    local list="$ROOT/scripts/dock-launchers.list"
+    [ -f "$list" ] || return 0
+    local resolved current drift=0 id entry
+    resolved="$(bash "$ROOT/scripts/resolve-launchers.sh" "$list" 2>/dev/null || true)"
+    [ -n "$resolved" ] || return 0
+    current="$(gget org.gnome.shell favorite-apps)"
+    # Normalize: strip brackets, quotes, spaces
+    current="${current#[}"; current="${current%]}"
+    current="$(printf '%s' "$current" | tr -d " '")"
+    local IFS=','
+    for entry in $resolved; do
+        id="${entry#applications:}"
+        case ",$current," in
+            *",$id",*) ;;
+            *) log_err "dock favorite missing: $id"; drift=$((drift + 1)) ;;
+        esac
+    done
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
 apply_autostart() {
     local name src dest
     [ "$DRY_RUN" = 1 ] || mkdir -p "$HOME/.config/autostart"
@@ -419,6 +441,36 @@ apply_dock() {
     log_ok "dash-to-dock: fixed dock + autohide off + multi-monitor enabled"
 }
 
+apply_dock_pins() {
+    local list="$ROOT/scripts/dock-launchers.list"
+    [ -f "$list" ] || { log_warn "no dock-launchers.list; skipping dock pins"; return 0; }
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would sync dock-launchers.list to GNOME dock favorites"
+        return 0
+    fi
+    # Resolve the pinned list (dedupes, skips missing .desktop files).
+    local resolved
+    resolved="$(bash "$ROOT/scripts/resolve-launchers.sh" "$list" 2>/dev/null || true)"
+    [ -n "$resolved" ] || { log_warn "no dock launchers resolved; skipping dock favorites"; return 0; }
+    # Convert "applications:id1,applications:id2" to gsettings array "['id1','id2']"
+    local favs="" id entry first=1
+    local IFS=','
+    for entry in $resolved; do
+        id="${entry#applications:}"
+        if [ $first -eq 1 ]; then
+            favs="['$id'"
+            first=0
+        else
+            favs="$favs, '$id'"
+        fi
+    done
+    favs="$favs]"
+    gsettings set org.gnome.shell favorite-apps "$favs" 2>/dev/null || true
+    local count
+    count="$(printf '%s' "$resolved" | tr ',' '\n' | wc -l)"
+    log_ok "dock favorites synced ($count pinned apps)"
+}
+
 apply_all() {
     apply_baseline
     apply_extensions
@@ -427,6 +479,7 @@ apply_all() {
     apply_wallpaper
     apply_clipboard_hygiene
     apply_dock
+    apply_dock_pins
 }
 
 usage() {
@@ -474,6 +527,7 @@ case "$cmd" in
         check_extensions || rc=1
         check_autostart  || rc=1
         check_dock       || rc=1
+        check_dock_pins  || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
         ;;
