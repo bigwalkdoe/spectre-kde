@@ -1,0 +1,2 @@
+Profile: base
+Description: Machine-agnostic spectre-desktop baseline. Paths use ${HOME}/${USER} placeholders resolved at apply time. Portable across machines and users.

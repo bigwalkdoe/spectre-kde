@@ -90,6 +90,7 @@ if [ "$STRICT" -eq 1 ]; then
   echo -e "${BLUE}Strict environment${NC}"
   check "HOME set" "[ -n \"\${HOME:-}\" ]" ""
   check "USER set" "[ -n \"\${USER:-}\" ]" ""
+  warn "Monitor count detectable" "command -v kscreen-doctor >/dev/null && kscreen-doctor --outputs 2>/dev/null | grep -c 'Connected' | grep -q '[1-9]'" "Install kscreen for multi-monitor detection"
   echo ""
 fi
 

@@ -1,0 +1,13 @@
+# spectre-desktop -- autostart applications
+#
+# One .desktop file ID per line. Blank lines and # comments are ignored.
+# To disable an app from autostarting, delete its line here and re-run ./apply.sh
+#
+# Format: <desktop-file-id>  # optional comment
+
+# Active entries:
+# (none by default - base profile starts with a clean autostart)
+
+# Example entries (uncomment and customize):
+# org.kde.kdeconnect.daemon.desktop        # KDE Connect
+# org.kde.plasma.vault.desktop             # Plasma Vault

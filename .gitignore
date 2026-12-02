@@ -4,6 +4,7 @@
 .apply.lock
 profiles/*
 !profiles/dev/
+!profiles/base/
 # runtime post-apply screenshots
 screenshots/post-apply-*.png
 

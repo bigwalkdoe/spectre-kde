@@ -29,6 +29,15 @@ cp "$ROOT/scripts/tray-config.js" "$PROFILE_DIR/" 2>/dev/null || true
 # Export autostart
 cp "$ROOT/scripts/autostart.list" "$PROFILE_DIR/" 2>/dev/null || true
 
+# Reverse-template: replace actual $HOME/$USER with placeholders for portability
+for f in "$PROFILE_DIR/dock-launchers.list" "$PROFILE_DIR/dock-config" \
+         "$PROFILE_DIR/topbar-config" "$PROFILE_DIR/tray-config.js" \
+         "$PROFILE_DIR/autostart.list"; do
+  [ -f "$f" ] || continue
+  sed -i "s|$(printf '%s' "$HOME" | sed 's/[&/\]/\\&/g')|${HOME}|g" "$f"
+  sed -i "s|$(printf '%s' "$USER" | sed 's/[&/\]/\\&/g')|${USER}|g" "$f"
+done
+
 # Export theme markers
 [ -f "$ROOT/.applied-light" ] && cp "$ROOT/.applied-light" "$PROFILE_DIR/"
 [ -f "$ROOT/.applied-dark" ] && cp "$ROOT/.applied-dark" "$PROFILE_DIR/"
