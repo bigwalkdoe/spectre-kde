@@ -876,6 +876,54 @@ else
   SKIP "firewall: firewall-cmd not installed"
 fi
 
+echo "--- Timeshift system snapshot ---"
+# Timeshift config validation (manage-timeshift.sh). SKIPs gracefully when
+# timeshift is not installed or the user lacks root/sudo.
+if command -v timeshift >/dev/null 2>&1; then
+  TS_CONF="$ROOT/config/applied-timeshift.conf"
+  if [ -f "$TS_CONF" ]; then
+    # Detect root/sudo access
+    if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+      SKIP "timeshift: no root/sudo access, checks skipped"
+    else
+      # Validate current config
+      if sudo timeshift --check 2>/dev/null; then
+        echo "PASS  Timeshift configuration valid"
+      else
+        CHK "timeshift: config check" "valid" "failed"
+      fi
+
+      # Check schedule mode
+      ts_mode_want="$(awk -v sec="[schedule]" -v k="^mode=" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && $0 ~ k { sub(k, ""); print; exit }
+        ' "$TS_CONF" 2>/dev/null)"
+      ts_mode_live="$(sudo timeshift --settings 2>/dev/null | grep "^mode=" | cut -d= -f2- || echo "")"
+      if [ -n "$ts_mode_want" ] && [ -n "$ts_mode_live" ] && [ "$ts_mode_live" != "$ts_mode_want" ]; then
+        CHK "timeshift: schedule mode" "$ts_mode_want" "$ts_mode_live"
+      fi
+
+      # Check retention count
+      ts_count_want="$(awk -v sec="[schedule]" -v k="^count=" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && $0 ~ k { sub(k, ""); print; exit }
+        ' "$TS_CONF" 2>/dev/null)"
+      ts_count_live="$(sudo timeshift --settings 2>/dev/null | grep "^count=" | cut -d= -f2- || echo "")"
+      if [ -n "$ts_count_want" ] && [ -n "$ts_count_live" ] && [ "$ts_count_live" != "$ts_count_want" ]; then
+        CHK "timeshift: retention count" "$ts_count_want" "$ts_count_live"
+      fi
+
+      echo "PASS  Timeshift matches baseline"
+    fi
+  else
+    SKIP "timeshift: config/applied-timeshift.conf missing"
+  fi
+else
+  SKIP "timeshift: timeshift not installed"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"

@@ -660,6 +660,12 @@ say "FirewallD rules (zone, services, ports)"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-firewall.sh" apply || die "firewall apply failed"
 
+say "Timeshift system snapshot (restore points)"
+# Timeshift creates system restore points via `timeshift --check` + `--create`.
+# Requires root/sudo; warns and skips if unavailable. DRY_RUN is forwarded.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-timeshift.sh" apply || die "timeshift apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several
