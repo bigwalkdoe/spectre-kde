@@ -746,6 +746,36 @@ else
   GN_CHK "workspaces only on primary = false" org.gnome.mutter workspaces-only-on-primary false
 fi
 
+echo "--- gnome dock: multi-monitor taskbar ---"
+# dash-to-dock settings live under its own schema dir; without it gsettings
+# can't resolve the schema. Check the dock shows on all monitors so running
+# (unpinned) apps appear on each screen rather than only the primary.
+if [ -d "$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas" ]; then
+  DOCK_GET(){
+    local raw; raw="$(GSETTINGS_SCHEMA_DIR="$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas" gsettings get "$1" "$2" 2>/dev/null || true)"
+    case "$raw" in
+      \'*) raw="${raw#\'}"; raw="${raw%\'*}" ;;
+      *)   raw="${raw#* }" ;;
+    esac
+    printf '%s\n' "$raw"
+  }
+  DOCK_CHK(){ # <label> <key> <want>
+    local have; have="$(DOCK_GET org.gnome.shell.extensions.dash-to-dock "$2")"
+    if [ -z "$have" ]; then
+      SKIP "gnome dock: $1 (unreadable in this session)"
+    elif [ "$have" = "$3" ]; then
+      echo "PASS  gnome dock: $1"
+    else
+      echo "FAIL  gnome dock: $1  (expected '$3', got '$have')"
+      FAILED=$((FAILED + 1))
+    fi
+  }
+  DOCK_CHK "multi-monitor = true" multi-monitor true
+  DOCK_CHK "show-monitors = all" show-monitors "['all']"
+else
+  SKIP "gnome dock multi-monitor (dash-to-dock not installed)"
+fi
+
 echo "--- health (crash-loop + hardware) ---"
 if [ "$HEALTH" -eq 0 ]; then
   echo "SKIP  health checks (--no-health)"

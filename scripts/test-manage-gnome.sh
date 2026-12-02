@@ -56,6 +56,9 @@ mkdir -p "$WORK/.themes/Orchis-Dark/gtk-3.0"
 mkdir -p "$WORK/.icons/Bibata-Modern-Ice/cursors"
 : > "$WORK/.icons/Bibata-Modern-Ice/cursors/left_ptr"
 
+# --- fake dash-to-dock schema dir so apply_dock actually runs in tests ---
+mkdir -p "$WORK/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
+
 # --- fake system autostart entries ---
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
   cat > "$SYS_AUTOSTART/$n.desktop" <<EOF
@@ -104,6 +107,11 @@ for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
     || no "hardening ${key} = ${val} not written"
 done
 
+echo "=== test-manage-gnome: dock multimonitor ==="
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && ok "dock multi-monitor = true" || no "dock multi-monitor not written"
+SM="['all']"
+grep -qFx "org.gnome.shell.extensions.dash-to-dock|show-monitors=${SM}" "$DB" && ok "dock show-monitors = all" || no "dock show-monitors not written"
+
 echo "=== test-manage-gnome: autostart scoping ==="
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
   f="$WORK/.config/autostart/$n.desktop"
@@ -143,6 +151,12 @@ if run check >/dev/null 2>&1; then no "check passed despite multimonitor drift";
 # Restore so subsequent checks pass.
 sed -i 's/^org.gnome.mutter|workspaces-only-on-primary=.*/org.gnome.mutter|workspaces-only-on-primary=false/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after multimonitor restore"; else no "check failing after multimonitor restore"; fi
+
+echo "=== test-manage-gnome: check detects dock multimonitor drift ==="
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|multi-monitor=.*/org.gnome.shell.extensions.dash-to-dock|multi-monitor=false/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite dock multimonitor drift"; else ok "check catches dock multimonitor drift"; fi
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|multi-monitor=.*/org.gnome.shell.extensions.dash-to-dock|multi-monitor=true/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after dock multimonitor restore"; else no "check failing after dock multimonitor restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"

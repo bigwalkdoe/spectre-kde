@@ -226,6 +226,28 @@ check_extensions() {
     return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
 }
 
+check_dock() {
+    [ -d "$DASH_TO_DOCK_SCHEMA_DIR" ] || return 0
+    local drift=0
+    local have want schema key
+    for spec in "multi-monitor|true" "show-monitors|['all']"; do
+        key="${spec%%|*}"; want="${spec#*|}"
+        have="$(GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings get org.gnome.shell.extensions.dash-to-dock "$key" 2>/dev/null || true)"
+        case "$have" in
+            \'*) have="${have#\'}"; have="${have%\'}";;
+            *)   have="${have#* }";;
+        esac
+        if [ -z "$have" ]; then
+            log_err "dock setting unreadable: $key"
+            drift=$((drift + 1))
+        elif [ "$have" != "$want" ]; then
+            log_err "drift: dock $key = '${have}' (want '${want}')"
+            drift=$((drift + 1))
+        fi
+    done
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
 apply_autostart() {
     local name src dest
     [ "$DRY_RUN" = 1 ] || mkdir -p "$HOME/.config/autostart"
@@ -360,13 +382,18 @@ apply_dock() {
         return 0
     fi
     if [ "$DRY_RUN" = 1 ]; then
-        echo "would enable dash-to-dock autohide/intellihide"
+        echo "would enable dash-to-dock autohide/intellihide and multi-monitor"
         return 0
     fi
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide true 2>/dev/null || true
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide true 2>/dev/null || true
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false 2>/dev/null || true
-    log_ok "dash-to-dock: autohide (intellihide) enabled"
+    # Multi-monitor: show the dock (and therefore running/unpinned apps) on
+    # every monitor instead of only the primary, so the taskbar is available
+    # on each screen rather than split across monitors.
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock multi-monitor true 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock show-monitors "['all']" 2>/dev/null || true
+    log_ok "dash-to-dock: autohide (intellihide) + multi-monitor enabled"
 }
 
 apply_all() {
@@ -423,6 +450,7 @@ case "$cmd" in
         check_baseline   || rc=1
         check_extensions || rc=1
         check_autostart  || rc=1
+        check_dock       || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
         ;;
