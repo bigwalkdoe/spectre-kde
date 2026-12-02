@@ -690,6 +690,44 @@ WALL_VENDORED="$ROOT/assets/wallpapers/$WALL_NAME"
     CHK "live wallpaper matches the vendored asset" "n/a" "no live copy"
   fi
 
+echo "--- cross-desktop: wallpaper + theme consistency ---"
+# Cross-desktop sync (manage-cross-desktop.sh) installs the wallpaper to one
+# canonical GNOME location and symlinks Plasma's wallpaper dir to it. Theme
+# alignment: GNOME color-scheme (prefer-dark/prefer-light) must match Plasma's
+# DefaultDarkLookAndFeel (Orchis-dark/Orchis).
+CANON_WALL="$HOME/.local/share/backgrounds/spectre-desktop/wavy_lines_v02_5120x2880.png"
+PLASMA_WALL="$HOME/.local/share/wallpapers/kde-setup-02/wavy_lines_v02_5120x2880.png"
+VENDORED_WALL="$ROOT/assets/wallpapers/wavy_lines_v02_5120x2880.png"
+
+if [ -f "$VENDORED_WALL" ]; then
+  CHK "cross-desktop: canonical wallpaper present" "yes" \
+    "$([ -f "$CANON_WALL" ] && echo yes || echo no)"
+  CHK "cross-desktop: Plasma wallpaper synced" "yes" \
+    "$([ -f "$PLASMA_WALL" ] || [ -L "$PLASMA_WALL" ] && echo yes || echo no)"
+  if [ -L "$PLASMA_WALL" ]; then
+    CHK "cross-desktop: Plasma wallpaper symlink target" "$CANON_WALL" \
+      "$(readlink "$PLASMA_WALL")"
+  else
+    CHK "cross-desktop: Plasma wallpaper symlink target" "$CANON_WALL" "not-a-symlink"
+  fi
+
+  # Theme alignment: GNOME color-scheme <-> Plasma DefaultDarkLookAndFeel
+  GNOME_SCHEME="$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null || echo "(unavailable)")"
+  PLASMA_DARK_LNF="$(kreadconfig6 --file kdeglobals --group KDE --key DefaultDarkLookAndFeel 2>/dev/null || echo "(unavailable)")"
+  case "$GNOME_SCHEME" in
+    *"prefer-dark"*)  WANT_LNF="com.github.vinceliuice.Orchis-dark" ;;
+    *"prefer-light"*) WANT_LNF="com.github.vinceliuice.Orchis" ;;
+    *)                WANT_LNF="(unavailable)" ;;
+  esac
+  if [ "$WANT_LNF" != "(unavailable)" ]; then
+    CHK "cross-desktop: theme alignment (GNOME $GNOME_SCHEME <-> Plasma)" "$WANT_LNF" "$PLASMA_DARK_LNF"
+  else
+    echo "SKIP  cross-desktop: theme alignment (gsettings unavailable)"
+  fi
+else
+  echo "SKIP  cross-desktop: vendored wallpaper missing"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"

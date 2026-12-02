@@ -632,6 +632,14 @@ fi
 plasma-apply-wallpaperimage "$WALLPAPER" || say "note: set wallpaper via Desktop right-click if needed"
 sleep 2
 
+say "Cross-desktop: sync wallpaper + theme consistency (GNOME <-> Plasma)"
+# Cross-desktop sync is authoritative for wallpaper: it installs the vendored
+# asset to one canonical location shared by both desktops and symlinks Plasma's
+# wallpaper dir to it, so both sessions show the same image. Theme alignment
+# (GNOME color-scheme <-> Plasma dark/light LNF) is checked in verify.sh.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-cross-desktop.sh" apply || die "cross-desktop apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several
