@@ -548,6 +548,70 @@ else
   FAILED=$((FAILED+1))
 fi
 
+echo "--- plasma extras: Dolphin, Konsole, KRunner, touchpad, KWin edges, KWin effects, notification sounds ---"
+# Each check SKIPs gracefully when the target config is absent (app not installed).
+
+DOLPHINRC="$CFG/dolphinrc"
+if [ -f "$DOLPHINRC" ]; then
+  CHK "dolphin: ViewMode=DetailsView" "DetailsView" "$(q dolphinrc General ViewMode)"
+  CHK "dolphin: ShowHiddenFiles=false" "false" "$(q dolphinrc General ShowHiddenFiles)"
+  CHK "dolphin: SortBy=name" "name" "$(q dolphinrc General SortBy)"
+  CHK "dolphin: LocationBar=true" "true" "$(q dolphinrc General LocationBar)"
+else
+  echo "SKIP  dolphin: Dolphin not installed (dolphinrc absent)"
+fi
+
+KONSOLERC="$CFG/konsolerc"
+if [ -f "$KONSOLERC" ]; then
+  CHK "konsole: DefaultProfile=Shell.profile" "Shell.profile" "$(q konsolerc General DefaultProfile)"
+  CHK "konsole: TabBarMode=1" "1" "$(q konsolerc General TabBarMode)"
+  CHK "konsole: Scrollback=10000" "10000" "$(q konsolerc General Scrollback)"
+else
+  echo "SKIP  konsole: Konsole not installed (konsolerc absent)"
+fi
+
+KRUNNERRC="$CFG/krunnerrc"
+if [ -f "$KRUNNERRC" ]; then
+  CHK "krunner: plasma_runner_services=true" "true" "$(q krunnerrc Plugins plasma_runner_services)"
+  CHK "krunner: plasma_runner_shell=true" "true" "$(q krunnerrc Plugins plasma_runner_shell)"
+  CHK "krunner: plasma_runner_kickoff=false" "false" "$(q krunnerrc Plugins plasma_runner_kickoff)"
+else
+  echo "SKIP  krunner: KRunner not installed (krunnerrc absent)"
+fi
+
+TOUCHPADRC="$CFG/kcm_touchpadrc"
+if [ -f "$TOUCHPADRC" ]; then
+  CHK "touchpad: TapToClick=true" "true" "$(q kcm_touchpadrc Touchpad TapToClick)"
+  CHK "touchpad: NaturalScroll=true" "true" "$(q kcm_touchpadrc Touchpad NaturalScroll)"
+  CHK "touchpad: MiddleClickPaste=false" "false" "$(q kcm_touchpadrc Touchpad MiddleClickPaste)"
+else
+  echo "SKIP  touchpad: kcm_touchpadrc absent"
+fi
+
+KWINEDGES="$CFG/kwinrc"
+if [ -f "$KWINEDGES" ]; then
+  CHK "kwin edges: TopLeft=Overview" "Overview" "$(q kwinrc ScreenEdges TopLeft)"
+  CHK "kwin edges: TopRight=ShowDesktop" "ShowDesktop" "$(q kwinrc ScreenEdges TopRight)"
+else
+  echo "SKIP  kwin edges: kwinrc absent"
+fi
+
+KWINEFFECTS="$CFG/kwinrc"
+if [ -f "$KWINEFFECTS" ]; then
+  CHK "kwin effects: blurEnabled=true" "true" "$(q kwinrc Plugins blurEnabled)"
+  CHK "kwin effects: dimEnabled=false" "false" "$(q kwinrc Plugins dimEnabled)"
+else
+  echo "SKIP  kwin effects: kwinrc absent"
+fi
+
+EVENTSRC="$CFG/eventscansrc"
+if [ -f "$EVENTSRC" ]; then
+  CHK "notif sounds: EnableSounds=true" "true" "$(q eventscansrc EventSounds EnableSounds)"
+  CHK "notif sounds: Theme=Breeze" "Breeze" "$(q eventscansrc EventSounds Theme)"
+else
+  echo "SKIP  notification sounds: eventscansrc absent"
+fi
+
 echo "--- keyboard map (KDE defaults, asserted live) ---"
 # The map documented in README section 6, read from KGlobalAccel's own file in
 # KGlobalAccel's own format (component group -> "Shortcut,Default,Description").

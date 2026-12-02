@@ -25,6 +25,10 @@ FILES=(
   plasmarc
   dolphinrc
   gwenviewrc
+  konsolerc
+  krunnerrc
+  kcm_touchpadrc
+  eventscansrc
   kwinrulesrc
   kwinoutputconfig.json
   plasma-localerc

@@ -395,6 +395,18 @@ say "Power Management: macOS-like profiles"
 mkdir -p "$HOME/.config"
 cp "$ROOT/config/applied-powermanagementprofilesrc.conf" "$HOME/.config/powermanagementprofilesrc" || die "power management config"
 
+say "Plasma extras: Dolphin, Konsole, KRunner, touchpad, KWin edges, KWin effects, notification sounds"
+# Component managers that follow the warn-and-skip-if-absent pattern: each
+# writes its settings from config/applied-*.conf and does nothing when the
+# target app/config isn't installed. Idempotent and safe to re-run.
+bash "$ROOT/scripts/manage-dolphin.sh" apply || die "dolphin apply failed"
+bash "$ROOT/scripts/manage-konsole.sh" apply || die "konsole apply failed"
+bash "$ROOT/scripts/manage-krunner.sh" apply || die "krunner apply failed"
+bash "$ROOT/scripts/manage-touchpad.sh" apply || die "touchpad apply failed"
+bash "$ROOT/scripts/manage-kwin-edges.sh" apply || die "kwin edges apply failed"
+bash "$ROOT/scripts/manage-kwin-effects.sh" apply || die "kwin effects apply failed"
+bash "$ROOT/scripts/manage-notification-sounds.sh" apply || die "notification sounds apply failed"
+
 say "Notifications: banner style, grouped, no sounds"
 mkdir -p "$HOME/.config"
 cp "$ROOT/config/applied-plasma-notifications.conf" "$HOME/.config/plasma-notifications.conf" || die "notifications config"

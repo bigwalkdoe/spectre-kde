@@ -21,7 +21,7 @@
 # kded6-owned name "org.kde.plasmashell.accentColor" can never match.
 AFFECTED=(
   plasma-org.kde.plasma.desktop-appletsrc plasmarc plasmashellrc kdeglobals kwinrc
-  kglobalshortcutsrc kcminputrc ksplashrc dolphinrc gwenviewrc kwinrulesrc
+  kglobalshortcutsrc kcminputrc ksplashrc dolphinrc gwenviewrc konsolerc krunnerrc kcm_touchpadrc eventscansrc kwinrulesrc
   kwinoutputconfig.json plasma-localerc baloofilerc plasma-notifications.conf
   powermanagementprofilesrc
 )
