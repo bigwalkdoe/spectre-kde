@@ -78,6 +78,25 @@ ERR="$(cat "$ERR_FILE")"
 [ "$RC" -ne 0 ] && ok "fails when nothing resolves" || no "should fail when empty result rc=$RC"
 case "$ERR" in *"nothing in "*"resolved to an installed desktop file"*) ok "reports empty resolution error" ;; *) no "empty error msg: [$ERR]" ;; esac
 
+echo "=== test-resolve-launchers: deduplicates duplicate entries ==="
+cat > "$WORK/installed.txt" <<'EOF'
+org.kde.dolphin.desktop
+org.kde.konsole.desktop
+EOF
+cat > "$WORK/list3.txt" <<'EOF'
+org.kde.dolphin.desktop   # Files
+org.kde.dolphin.desktop   # duplicate dolphin
+org.kde.konsole.desktop
+org.kde.konsole.desktop|org.kde.konsole.desktop  # duplicate konsole with fallback
+EOF
+OUT_FILE="$WORK/out3.txt"; ERR_FILE="$WORK/err3.txt"
+run_resolve "$WORK/list3.txt" >"$OUT_FILE" 2>"$ERR_FILE"; RC=$?
+OUT="$(cat "$OUT_FILE")"; ERR="$(cat "$ERR_FILE")"
+[ "$RC" -eq 0 ] && ok "dedup exits 0" || no "dedup exit $RC"
+[ "$OUT" = "applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop" ] && ok "dedup emits each app once" || no "dedup stdout: [$OUT]"
+case "$ERR" in *"duplicate"*) ok "dedup reports duplicate removal" ;; *) no "dedup missing duplicate report: [$ERR]" ;; esac
+case "$ERR" in *"duplicate entry(s) removed"*) ok "dedup reports duplicate count" ;; *) no "dedup missing duplicate count: [$ERR]" ;; esac
+
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then echo "test-resolve-launchers: ALL PASS"; exit 0; fi
 echo "test-resolve-launchers: $fails FAILURE(S)"

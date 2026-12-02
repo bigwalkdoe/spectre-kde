@@ -130,6 +130,46 @@ remove_app() {
     echo -e "\n${BLUE}Run './apply.sh' to apply the changes${NC}"
 }
 
+dedup_list() {
+    if [ ! -f "$LIST_FILE" ]; then
+        echo -e "${RED}Error:${NC} $LIST_FILE not found"
+        return 1
+    fi
+
+    # Create backup
+    cp "$LIST_FILE" "$LIST_FILE.bak"
+
+    local before after
+    before=$(grep -cE '^[[:space:]]*[^[:space:]#]' "$LIST_FILE" 2>/dev/null || echo 0)
+
+    # Remove duplicates: keep first occurrence of each id (first alternative
+    # before '|'), strip comments/whitespace for comparison only.
+    tmp="$(mktemp)"
+    declare -A SEEN
+    while IFS= read -r line || [ -n "$line" ]; do
+        # Skip blank lines and comments
+        [[ "$line" =~ ^[[:space:]]*# ]] && continue
+        [[ -z "${line// }" ]] && continue
+        # Extract id: strip inline comment, trim whitespace, take first '|' alt
+        id="${line%%#*}"
+        id="${id//[[:space:]]/}"
+        id="${id%%|*}"
+        [ -n "$id" ] || continue
+        if [ -n "${SEEN[$id]:-}" ]; then
+            echo -e "${YELLOW}Duplicate removed:${NC} $id" >&2
+            continue
+        fi
+        SEEN[$id]=1
+        printf '%s\n' "$line"
+    done < "$LIST_FILE" > "$tmp"
+    mv "$tmp" "$LIST_FILE"
+
+    after=$(grep -cE '^[[:space:]]*[^[:space:]#]' "$LIST_FILE" 2>/dev/null || echo 0)
+    echo -e "${GREEN}Dedup complete:${NC} $before -> $after entries"
+    echo -e "Backup saved to: $LIST_FILE.bak"
+    echo -e "\n${BLUE}Run './apply.sh' to apply the changes${NC}"
+}
+
 dock_config_path() {
     if [ -f "$ROOT/scripts/dock-config" ]; then
         echo "$ROOT/scripts/dock-config"
@@ -222,6 +262,9 @@ case "${1:-list}" in
         fi
         remove_app "$2"
         ;;
+    dedup)
+        dedup_list
+        ;;
     *)
         echo -e "${BLUE}spectre-desktop Dock Manager${NC}"
         echo "========================="
@@ -235,6 +278,7 @@ case "${1:-list}" in
         echo "  find <term>       - Search for installed applications"
         echo "  add <app.desktop> - Add an application to the dock"
         echo "  remove <app>      - Remove an application from the dock"
+        echo "  dedup             - Remove duplicate entries from dock list"
         echo ""
         echo "Examples:"
         echo "  $0 list"

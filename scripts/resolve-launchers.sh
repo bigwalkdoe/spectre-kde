@@ -20,6 +20,10 @@ fi
 out=""
 pinned=0
 skipped=0
+deduped=0
+# Track emitted ids so the same app is never pinned twice, even if the list
+# file lists it more than once (which would otherwise create duplicate dock icons).
+declare -A SEEN
 while IFS= read -r line || [ -n "$line" ]; do
   line="${line%%#*}"                            # strip comments
   line="${line#"${line%%[![:space:]]*}"}"      # trim leading space
@@ -42,6 +46,13 @@ while IFS= read -r line || [ -n "$line" ]; do
     skipped=$((skipped + 1))
     continue
   fi
+
+  if [ -n "${SEEN[$picked]:-}" ]; then
+    deduped=$((deduped + 1))
+    echo "  launchers: duplicate '$picked' deduplicated" >&2
+    continue
+  fi
+  SEEN[$picked]=1
   out="${out:+$out,}applications:$picked"
   pinned=$((pinned + 1))
 done < "$LIST"
@@ -52,5 +63,8 @@ if [ "$pinned" -eq 0 ]; then
 fi
 if [ "$skipped" -gt 0 ]; then
   echo "  launchers: $pinned pinned, $skipped skipped as not installed" >&2
+fi
+if [ "$deduped" -gt 0 ]; then
+  echo "  launchers: $deduped duplicate entry(s) removed" >&2
 fi
 printf '%s\n' "$out"

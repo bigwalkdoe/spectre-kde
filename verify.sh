@@ -119,6 +119,37 @@ CHK "dock is floating"        "1" "$(printf '%s' "$DP" | grep -c 'float=true')"
 # which is exactly how that happened. Check the live list against the same
 # resolver apply.sh pins from, so the two cannot disagree.
 echo "--- dock launchers resolve to installed apps ---"
+
+# --- dock launchers: no duplicate entries ---
+# Duplicate ids in scripts/dock-launchers.list flow straight through
+# resolve-launchers.sh into layout.js, which writes them to the dock's launchers
+# config -- one icon per entry. Catch duplicates at the source before they
+# multiply icons on the dock.
+DOCK_LIST="$ROOT/scripts/dock-launchers.list"
+if [ -f "$DOCK_LIST" ]; then
+  DUPES="$(awk '
+    /^[[:space:]]*#/ || /^[[:space:]]*$/ { next }
+    {
+      line = $0
+      sub(/[[:space:]]*#.*$/, "", line)   # strip inline comment
+      gsub(/[[:space:]]/, "", line)        # trim all whitespace
+      id = line
+      sub(/\|.*$/, "", id)                 # take first alternative only
+      if (id != "" && seen[id]++) dupes = dupes "\n  " id
+    }
+    END { if (dupes != "") print dupes }
+  ' "$DOCK_LIST")"
+  if [ -n "$DUPES" ]; then
+    echo "FAIL  dock launchers has duplicate entry(s):$DUPES"
+    echo "      run './scripts/manage-dock.sh dedup' to remove duplicates"
+    FAILED=$((FAILED + 1))
+  else
+    echo "PASS  dock launchers has no duplicate entries"
+  fi
+else
+  echo "FAIL  $DOCK_LIST missing"
+  FAILED=$((FAILED + 1))
+fi
 DOCK_LAUNCHERS="$(awk '
   /^\[Containments\]\[[0-9]+\]\[Applets\]\[[0-9]+\]$/ { applet = $0; next }
   /^plugin=org\.kde\.plasma\.icontasks$/ { target = applet; next }

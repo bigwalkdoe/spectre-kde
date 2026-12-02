@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GNOME security hardening added to the `manage-gnome.sh` baseline: screen lock enabled with zero delay and idle activation, lock screen not disabled, RDP/VNC remote desktop off, "remember recent files" off, session idle timeout (300s); each entry warns and skips if its schema is unavailable
 - `verify.sh` now checks the GNOME hardening block (screen lock incl. idle activation/delay, remote desktop, privacy, session idle delay) and SKIPs cleanly when `gsettings` cannot reach a session daemon
 - `scripts/preflight-check.sh` gains a "[GNOME session baseline]" drift-detection section that runs `manage-gnome.sh check` before apply; drift is reported as a warning (apply remediates it) and never blocks a Plasma apply, and the section is skipped when `manage-gnome.sh` is absent
+- Dock duplicate-icon defense: `scripts/resolve-launchers.sh` now deduplicates emitted launcher ids so a duplicated `dock-launchers.list` can never create multiple dock icons; `scripts/verify.sh` checks for duplicate entries in `dock-launchers.list` and FAILs if found; `scripts/manage-dock.sh` gains a `dedup` command to clean existing duplicates from the list file
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
