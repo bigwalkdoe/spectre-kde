@@ -60,7 +60,7 @@ The project is built around a simple contract:
 | **Desktop** | Clean desktop containment (no desktop icons), wallpaper management, polished defaults |
 | **Theming** | Orchis look-and-feel (light/dark), color schemes, icons, cursor, GTK 3/4, splash, optional SDDM theme assets |
 | **Top bar widgets** | Configurable app menu, pager, network speed indicator (modes: dual/download/upload, labels optional), system tray, and clock |
-| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers |
+| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers, Dolphin/Konsole/KRunner/touchpad/KWin-edges/KWin-effects/notification-sounds managers |
 | **Operations** | Interactive menu, doctor/health/system-check, apply/quick-update, backup/rollback/reset/sync/status/detect flows |
 | **Profiles** | Profile export/import and presets (e.g. `profiles/dev`) for repeatable setups |
 | **Testing** | `scripts/run-tests.sh` runs all `scripts/test-*.sh` suites with stubbed KDE tools in temp dirs (no live Plasma session required) |

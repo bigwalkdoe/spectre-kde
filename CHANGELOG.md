@@ -28,6 +28,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `scripts/manage-gnome.sh check` now checks dock multimonitor/fixed-dock/no-autohide settings via `check_dock`; `preflight-check.sh` drift detection covers the full baseline including multimonitor
 - `scripts/preflight-check.sh` gains a "[GNOME session baseline]" drift-detection section that runs `manage-gnome.sh check` before apply; drift is reported as a warning (apply remediates it) and never blocks a Plasma apply, and the section is skipped when `manage-gnome.sh` is absent
 - Dock duplicate-icon defense: `scripts/resolve-launchers.sh` now deduplicates emitted launcher ids so a duplicated `dock-launchers.list` can never create multiple dock icons; `scripts/verify.sh` checks for duplicate entries in `dock-launchers.list` and FAILs if found; `scripts/manage-dock.sh` gains a `dedup` command to clean existing duplicates from the list file
+- Plasma component managers (each `status`/`apply`/`check`, warn-and-skip-if-absent, idempotent):
+  - `scripts/manage-dolphin.sh` + `config/applied-dolphinrc.conf`: Dolphin view settings (ViewMode, ShowHiddenFiles, SortBy, LocationBar, Previews, ShowDetailsPanel)
+  - `scripts/manage-konsole.sh` + `config/applied-konsoleprofile.conf`: Konsole profile (DefaultProfile, TabBarMode, Scrollback, ColorScheme)
+  - `scripts/manage-krunner.sh` + `config/applied-krunnerrc.conf`: KRunner launcher (plugin enable/disable, web shortcuts, launch history)
+  - `scripts/manage-touchpad.sh` + `config/applied-inputdevices.conf`: touchpad/libinput (TapToClick, NaturalScroll, MiddleClickPaste, DisableWhileTyping)
+  - `scripts/manage-kwin-edges.sh` + `config/applied-kwinedges.conf`: KWin hot corners/edges (TopLeft, TopRight, BottomLeft, BottomRight)
+  - `scripts/manage-kwin-effects.sh` + `config/applied-kwineffects.conf`: KWin desktop effects granularity (blur, fade, dim, zoom, glide, scale)
+  - `scripts/manage-notification-sounds.sh` + `config/applied-notificationsounds.conf`: notification sounds (EnableSounds, Theme)
+  - Each has a `scripts/test-manage-*.sh` suite running with stubbed tools in temp `$HOME`
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
@@ -37,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Refactored**: `quick-update.sh` now uses shared library for dock panel ID extraction and logging
 - **Tests**: Updated `test-enforce-dock-view-settings.sh` and `test-set-dock-view-settings.sh` to include shared library
 - **Terminal**: Konsole is now the default terminal (`TerminalApplication`/`TerminalService`) enforced by `apply.sh`, and Terminator is no longer pinned in the dock snapshot or autostart list
+- `apply.sh` gains a "Plasma extras" section that invokes all seven new component managers after Power Management and before Notifications; `backup.sh`/`restore-backup.sh` AFFECTED lists cover the new `~/.config` files (`konsolerc`, `krunnerrc`, `kcm_touchpadrc`, `eventscansrc`) so rollback is exact; `verify.sh` gains drift checks for each subsystem, SKIPping gracefully when the target config is absent
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
