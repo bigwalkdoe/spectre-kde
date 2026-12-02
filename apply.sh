@@ -654,6 +654,12 @@ say "Flatpak sandbox permissions (per-app overrides)"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-flatpak.sh" apply || die "flatpak apply failed"
 
+say "FirewallD rules (zone, services, ports)"
+# FirewallD rules are applied via `firewall-cmd --permanent` + `--reload`.
+# Requires root/sudo; warns and skips if unavailable. DRY_RUN is forwarded.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-firewall.sh" apply || die "firewall apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several

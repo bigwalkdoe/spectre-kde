@@ -805,6 +805,77 @@ else
   SKIP "flatpak: flatpak not installed"
 fi
 
+echo "--- FirewallD rules (zone, services, ports) ---"
+# FirewallD per-app overrides (manage-firewall.sh). Each check SKIPs gracefully
+# when firewall-cmd is not available or the user lacks root/sudo.
+if command -v firewall-cmd >/dev/null 2>&1; then
+  FW_CONF="$ROOT/config/applied-firewall.conf"
+  if [ -f "$FW_CONF" ]; then
+    fw_drifted=0
+
+    # Detect root/sudo access (follows manage-firewall.sh pattern)
+    if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+      SKIP "firewall: no root/sudo access, checks skipped"
+    else
+      # Check default zone
+      fw_zone_want="$(awk -v sec="[zone]" -v k="^default=" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && $0 ~ k { sub(k, ""); print; exit }
+        ' "$FW_CONF" 2>/dev/null)"
+      fw_zone_live="$(firewall-cmd --get-default-zone 2>/dev/null || echo "")"
+      if [ -n "$fw_zone_want" ] && [ "$fw_zone_live" != "$fw_zone_want" ]; then
+        CHK "firewall: default zone" "$fw_zone_want" "$fw_zone_live"
+        fw_drifted=1
+      fi
+
+      # Check services
+      fw_services_live="$(firewall-cmd --list-services 2>/dev/null || echo "")"
+      for fw_key in $(awk -v sec="[services]" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && /=/ { sub("=.*", ""); print }
+        ' "$FW_CONF" 2>/dev/null); do
+        fw_want="$(awk -v sec="[services]" -v k="^${fw_key}=" '
+            $0 == sec { insec=1; next }
+            /^\[/     { insec=0 }
+            insec && $0 ~ k { sub(k, ""); print; exit }
+          ' "$FW_CONF" 2>/dev/null)"
+        if [ "$fw_want" = "true" ] && ! echo "$fw_services_live" | grep -qw "$fw_key"; then
+          CHK "firewall: service $fw_key" "true" "missing"
+          fw_drifted=1
+        fi
+      done
+
+      # Check ports
+      fw_ports_live="$(firewall-cmd --list-ports 2>/dev/null || echo "")"
+      for fw_key in $(awk -v sec="[ports]" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && /=/ { sub("=.*", ""); print }
+        ' "$FW_CONF" 2>/dev/null); do
+        fw_want="$(awk -v sec="[ports]" -v k="^${fw_key}=" '
+            $0 == sec { insec=1; next }
+            /^\[/     { insec=0 }
+            insec && $0 ~ k { sub(k, ""); print; exit }
+          ' "$FW_CONF" 2>/dev/null)"
+        if [ "$fw_want" = "true" ] && ! echo "$fw_ports_live" | grep -qw "$fw_key"; then
+          CHK "firewall: port $fw_key" "true" "missing"
+          fw_drifted=1
+        fi
+      done
+
+      if [ "$fw_drifted" -eq 0 ]; then
+        echo "PASS  Firewall matches baseline"
+      fi
+    fi
+  else
+    SKIP "firewall: config/applied-firewall.conf missing"
+  fi
+else
+  SKIP "firewall: firewall-cmd not installed"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"
