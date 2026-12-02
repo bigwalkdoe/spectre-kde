@@ -746,6 +746,9 @@ else
   GN_CHK "session idle delay = 300s" org.gnome.desktop.session idle-delay      300
   GN_CHK "notifications off on lock screen" org.gnome.desktop.notifications show-in-lock-screen false
   GN_CHK "workspaces only on primary = false" org.gnome.mutter workspaces-only-on-primary false
+  GN_CHK "login screen user list hidden" org.gnome.login-screen disable-user-list true
+  GN_CHK "login screen banner enabled" org.gnome.login-screen banner-message-enable true
+  GN_CHK "login screen banner text" org.gnome.login-screen banner-message-text "Authorized users only. All activity is monitored and logged."
 fi
 
 echo "--- gnome dock: multi-monitor taskbar ---"

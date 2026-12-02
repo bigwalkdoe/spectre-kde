@@ -76,6 +76,14 @@ BASELINE=(
 # default); true confines workspaces to the primary monitor. Each entry warns
 # and skips if its schema is unavailable on the target machine.
 "org.gnome.mutter|workspaces-only-on-primary|false"
+
+# --- Login screen (GDM) -------------------------------------------------------
+# Production hardening for the GNOME login screen: hide the user list so users
+# must type their username, and show a legal notice banner. Each entry warns
+# and skips if its schema is unavailable on the target machine.
+"org.gnome.login-screen|disable-user-list|true"
+"org.gnome.login-screen|banner-message-enable|true"
+"org.gnome.login-screen|banner-message-text|Authorized users only. All activity is monitored and logged."
 )
 
 # Curated set. Entries that are not installed are still written to the gsettings

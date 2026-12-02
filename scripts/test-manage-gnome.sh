@@ -103,7 +103,10 @@ for spec in 'org.gnome.desktop.screensaver|lock-enabled=true' \
             'org.gnome.desktop.privacy|remember-recent-files=false' \
             'org.gnome.desktop.session|idle-delay=300' \
             'org.gnome.desktop.notifications|show-in-lock-screen=false' \
-            'org.gnome.mutter|workspaces-only-on-primary=false'; do
+            'org.gnome.mutter|workspaces-only-on-primary=false' \
+            'org.gnome.login-screen|disable-user-list=true' \
+            'org.gnome.login-screen|banner-message-enable=true' \
+            'org.gnome.login-screen|banner-message-text=Authorized users only. All activity is monitored and logged.'; do
   schema="${spec%%|*}"; rest="${spec#*|}"; key="${rest%%=*}"; val="${rest##*=}"
   grep -qx "${schema}|${key}=${val}" "$DB" && ok "hardening ${key} = ${val}" \
     || no "hardening ${key} = ${val} not written"
