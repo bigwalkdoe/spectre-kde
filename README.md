@@ -57,10 +57,10 @@ The project is built around a simple contract:
 | Area | What it provides |
 |---|---|
 | **Layout** | Top menu bar (global menu, pager, network speed, tray, clock) and a centered, fit-to-content floating dock with pinned launchers |
-| **Desktop** | Clean desktop containment (no desktop icons), wallpaper management, polished defaults |
-| **Theming** | Orchis look-and-feel (light/dark), color schemes, icons, cursor, GTK 3/4, splash, optional SDDM theme assets |
+| **Desktop** | Clean desktop containment (no desktop icons), wallpaper management, polished defaults, cross-desktop wallpaper sync (one canonical image shared by GNOME and Plasma) |
+| **Theming** | Orchis look-and-feel (light/dark), color schemes, icons, cursor, GTK 3/4, splash, optional SDDM theme assets, cross-desktop theme alignment (GNOME color-schema <-> Plasma dark/light LNF) |
 | **Top bar widgets** | Configurable app menu, pager, network speed indicator (modes: dual/download/upload, labels optional), system tray, and clock |
-| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers, Dolphin/Konsole/KRunner/touchpad/KWin-edges/KWin-effects/notification-sounds managers |
+| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers, Dolphin/Konsole/KRunner/touchpad/KWin-edges/KWin-effects/notification-sounds managers, cross-desktop consistency manager |
 | **Operations** | Interactive menu, doctor/health/system-check, apply/quick-update, backup/rollback/reset/sync/status/detect flows |
 | **Profiles** | Profile export/import and presets (e.g. `profiles/dev`) for repeatable setups |
 | **Testing** | `scripts/run-tests.sh` runs all `scripts/test-*.sh` suites with stubbed KDE tools in temp dirs (no live Plasma session required) |

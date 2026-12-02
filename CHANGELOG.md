@@ -37,6 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `scripts/manage-kwin-effects.sh` + `config/applied-kwineffects.conf`: KWin desktop effects granularity (blur, fade, dim, zoom, glide, scale)
   - `scripts/manage-notification-sounds.sh` + `config/applied-notificationsounds.conf`: notification sounds (EnableSounds, Theme)
   - Each has a `scripts/test-manage-*.sh` suite running with stubbed tools in temp `$HOME`
+- Cross-desktop consistency layer (`scripts/manage-cross-desktop.sh` + `config/applied-cross-desktop.conf`):
+  - One canonical wallpaper installed to GNOME's background dir and symlinked into Plasma's wallpaper dir, so both sessions show the same image
+  - Theme alignment verified: GNOME color-schema (prefer-dark/prefer-light) matches Plasma's DefaultDarkLookAndFeel (Orchis-dark/Orchis)
+  - Warns and skips if vendored wallpaper absent; respects DRY_RUN; idempotent
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
@@ -47,6 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tests**: Updated `test-enforce-dock-view-settings.sh` and `test-set-dock-view-settings.sh` to include shared library
 - **Terminal**: Konsole is now the default terminal (`TerminalApplication`/`TerminalService`) enforced by `apply.sh`, and Terminator is no longer pinned in the dock snapshot or autostart list
 - `apply.sh` gains a "Plasma extras" section that invokes all seven new component managers after Power Management and before Notifications; `backup.sh`/`restore-backup.sh` AFFECTED lists cover the new `~/.config` files (`konsolerc`, `krunnerrc`, `kcm_touchpadrc`, `eventscansrc`) so rollback is exact; `verify.sh` gains drift checks for each subsystem, SKIPping gracefully when the target config is absent
+- `apply.sh` gains a "Cross-desktop" section after Plasma wallpaper that runs `manage-cross-desktop.sh apply` (forwarding DRY_RUN); `verify.sh` gains cross-desktop drift checks for wallpaper sync (canonical present, Plasma symlinked, symlink target correct) and theme alignment (GNOME color-schema <-> Plasma DefaultDarkLookAndFeel)
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
