@@ -10,6 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPLIED="$ROOT/config/applied-konsoleprofile.conf"
 KONSOLERC="$HOME/.config/konsolerc"
+DRY_RUN="${DRY_RUN:-0}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -45,6 +46,10 @@ apply_konsole() {
     for key in DefaultProfile TabBarMode Scrollback ColorScheme; do
         val="$(read_applied "$key")"
         if [ -n "$val" ]; then
+            if [ "$DRY_RUN" = 1 ]; then
+                echo "would set konsolerc General $key = $val"
+                continue
+            fi
             kwriteconfig6 --file konsolerc --group General --key "$key" "$val"
         fi
     done

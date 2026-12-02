@@ -10,6 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPLIED="$ROOT/config/applied-inputdevices.conf"
 TOUCHPADRC="$HOME/.config/kcm_touchpadrc"
+DRY_RUN="${DRY_RUN:-0}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -45,6 +46,10 @@ apply_touchpad() {
     for key in TapToClick NaturalScroll MiddleClickPaste DisableWhileTyping; do
         val="$(read_applied "$key")"
         if [ -n "$val" ]; then
+            if [ "$DRY_RUN" = 1 ]; then
+                echo "would set kcm_touchpadrc Touchpad $key = $val"
+                continue
+            fi
             kwriteconfig6 --file kcm_touchpadrc --group Touchpad --key "$key" "$val"
         fi
     done

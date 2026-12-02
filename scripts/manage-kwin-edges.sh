@@ -11,6 +11,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPLIED="$ROOT/config/applied-kwinedges.conf"
 KWINRC="$HOME/.config/kwinrc"
+DRY_RUN="${DRY_RUN:-0}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -46,11 +47,17 @@ apply_edges() {
     for key in TopLeft TopRight BottomLeft BottomRight; do
         val="$(read_applied "$key")"
         if [ -n "$val" ]; then
+            if [ "$DRY_RUN" = 1 ]; then
+                echo "would set kwinrc ScreenEdges $key = $val"
+                continue
+            fi
             kwriteconfig6 --file kwinrc --group ScreenEdges --key "$key" "$val"
         fi
     done
-    # Reconfigure KWin so edge bindings take effect (non-fatal if unavailable)
-    qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
+    if [ "$DRY_RUN" != 1 ]; then
+        # Reconfigure KWin so edge bindings take effect (non-fatal if unavailable)
+        qdbus6 org.kde.KWin /KWin org.kde.KWin.reconfigure 2>/dev/null || true
+    fi
     echo -e "${GREEN}Screen edges applied${NC}"
 }
 

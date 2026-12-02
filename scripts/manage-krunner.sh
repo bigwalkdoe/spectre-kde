@@ -10,6 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPLIED="$ROOT/config/applied-krunnerrc.conf"
 KRUNNERRC="$HOME/.config/krunnerrc"
+DRY_RUN="${DRY_RUN:-0}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -57,11 +58,15 @@ apply_krunner() {
     fi
 
     echo -e "${YELLOW}Applying KRunner settings...${NC}"
-    local entry group key val
+    local group key val
     while IFS='|' read -r group key; do
         [ -z "$group" ] && continue
         val="$(read_applied "$group" "$key")"
         if [ -n "$val" ]; then
+            if [ "$DRY_RUN" = 1 ]; then
+                echo "would set krunnerrc [$group] $key = $val"
+                continue
+            fi
             kwriteconfig6 --file krunnerrc --group "$group" --key "$key" "$val"
         fi
     done <<< "$MANAGED_KEYS"

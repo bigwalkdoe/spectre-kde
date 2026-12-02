@@ -10,6 +10,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APPLIED="$ROOT/config/applied-notificationsounds.conf"
 EVENTSRC="$HOME/.config/eventscansrc"
+DRY_RUN="${DRY_RUN:-0}"
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -45,6 +46,10 @@ apply_sounds() {
     for key in EnableSounds Theme; do
         val="$(read_applied "$key")"
         if [ -n "$val" ]; then
+            if [ "$DRY_RUN" = 1 ]; then
+                echo "would set eventscansrc EventSounds $key = $val"
+                continue
+            fi
             kwriteconfig6 --file eventscansrc --group EventSounds --key "$key" "$val"
         fi
     done
