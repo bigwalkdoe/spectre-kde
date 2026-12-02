@@ -182,9 +182,11 @@ chmod +x "$WORK/cfgok/gdbus"
 stub cfgok gsettings 'case "$3" in
   lock-enabled) echo "true" ;;
   lock-delay) echo "uint32 0" ;;
+  idle-activation-enabled) echo "true" ;;
   disable-lock-screen) echo "false" ;;
   enable) echo "false" ;;
   remember-recent-files) echo "false" ;;
+  idle-delay) echo "uint32 300" ;;
   *) echo "(unset)" ;;
 esac'
 
@@ -245,6 +247,10 @@ has "PASS  gnome: remote desktop VNC off" \
   "gnome: remote desktop VNC off reports PASS"
 has "PASS  gnome: do not remember recent files" \
   "gnome: do not remember recent files reports PASS"
+has "PASS  gnome: screen lock on idle" \
+  "gnome: screen lock on idle reports PASS"
+has "PASS  gnome: session idle delay = 300s" \
+  "gnome: session idle delay reports PASS (type-prefixed uint32 normalized)"
 
 # bad netspeed config case
 set_new cfgbad
@@ -288,13 +294,16 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
 done
 cp "$WORK/cfgok/kreadconfig6" "$WORK/cfgdrift/kreadconfig6"
 cp "$WORK/cfgok/gdbus" "$WORK/cfgdrift/gdbus"
-# gsettings stub: lock-enabled is false (drifted from baseline true)
+# gsettings stub: lock-enabled is false (drifted from baseline true); the other
+# keys return baseline values so only screen-lock drift is asserted here.
 stub cfgdrift gsettings 'case "$3" in
   lock-enabled) echo "false" ;;
   lock-delay) echo "uint32 0" ;;
+  idle-activation-enabled) echo "true" ;;
   disable-lock-screen) echo "false" ;;
   enable) echo "false" ;;
   remember-recent-files) echo "false" ;;
+  idle-delay) echo "uint32 300" ;;
   *) echo "(unset)" ;;
 esac'
 CFGDRIFT_HOME="$WORK/home-cfgdrift"

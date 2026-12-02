@@ -706,10 +706,12 @@ else
   }
   GN_CHK "screen lock enabled"    org.gnome.desktop.screensaver lock-enabled    true
   GN_CHK "screen lock delay = 0"  org.gnome.desktop.screensaver lock-delay      0
+  GN_CHK "screen lock on idle"    org.gnome.desktop.screensaver idle-activation-enabled true
   GN_CHK "lock screen not disabled" org.gnome.desktop.lockdown disable-lock-screen false
   GN_CHK "remote desktop RDP off" org.gnome.desktop.remote-desktop.rdp enable   false
   GN_CHK "remote desktop VNC off" org.gnome.desktop.remote-desktop.vnc enable   false
   GN_CHK "do not remember recent files" org.gnome.desktop.privacy remember-recent-files false
+  GN_CHK "session idle delay = 300s" org.gnome.desktop.session idle-delay      300
 fi
 
 echo "--- health (crash-loop + hardware) ---"
