@@ -85,6 +85,19 @@ BASELINE=(
 "org.gnome.login-screen|disable-user-list|true"
 "org.gnome.login-screen|banner-message-enable|true"
 "org.gnome.login-screen|banner-message-text|Authorized users only. All activity is monitored and logged."
+
+# --- Privacy & administration -------------------------------------------------
+# Privacy and administrative lockdown: hide the full username in the top bar,
+# mount removable storage as read-only (prevent data exfiltration via USB while
+# still allowing reads), disable user administration, logout, printing, and
+# password-show to stop unauthorized actions and data exfiltration. Each entry
+# warns and skips if its schema is unavailable.
+"org.gnome.desktop.screensaver|show-full-name-in-top-bar|false"
+"org.gnome.desktop.lockdown|mount-removable-storage-devices-as-read-only|true"
+"org.gnome.desktop.lockdown|user-administration-disabled|true"
+"org.gnome.desktop.lockdown|disable-log-out|true"
+"org.gnome.desktop.lockdown|disable-printing|true"
+"org.gnome.desktop.lockdown|disable-show-password|true"
 )
 
 # Curated set. Entries that are not installed are still written to the gsettings
