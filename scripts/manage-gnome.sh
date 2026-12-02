@@ -95,7 +95,7 @@ BASELINE=(
 "org.gnome.desktop.screensaver|show-full-name-in-top-bar|false"
 "org.gnome.desktop.lockdown|mount-removable-storage-devices-as-read-only|true"
 "org.gnome.desktop.lockdown|user-administration-disabled|true"
-"org.gnome.desktop.lockdown|disable-log-out|true"
+"org.gnome.desktop.lockdown|disable-log-out|false"
 "org.gnome.desktop.lockdown|disable-printing|true"
 "org.gnome.desktop.lockdown|disable-show-password|true"
 )

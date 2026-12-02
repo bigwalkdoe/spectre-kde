@@ -752,7 +752,7 @@ else
   GN_CHK "full name hidden in top bar" org.gnome.desktop.screensaver show-full-name-in-top-bar false
   GN_CHK "removable storage read-only" org.gnome.desktop.lockdown mount-removable-storage-devices-as-read-only true
   GN_CHK "user administration disabled" org.gnome.desktop.lockdown user-administration-disabled true
-  GN_CHK "logout disabled" org.gnome.desktop.lockdown disable-log-out true
+  GN_CHK "logout enabled" org.gnome.desktop.lockdown disable-log-out false
   GN_CHK "printing disabled" org.gnome.desktop.lockdown disable-printing true
   GN_CHK "password show disabled" org.gnome.desktop.lockdown disable-show-password true
 fi
