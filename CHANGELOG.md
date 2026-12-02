@@ -45,6 +45,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - GNOME (via gsettings): high-contrast, text-scaling-factor, screen-reader-enabled
   - Plasma (via kwriteconfig6): Accessibility Enabled, Contrast
   - Each entry warns and skips if its tool/schema is unavailable; respects DRY_RUN; idempotent
+- Cross-desktop Flatpak sandbox permissions (`scripts/manage-flatpak.sh` + `config/applied-flatpak-permissions.conf`):
+  - Per-app sandbox overrides: filesystem, device, talk-name, own-name, env, network
+  - Each entry warns and skips if flatpak is not installed or an app is missing
+  - Respects DRY_RUN; idempotent
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
@@ -57,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apply.sh` gains a "Plasma extras" section that invokes all seven new component managers after Power Management and before Notifications; `backup.sh`/`restore-backup.sh` AFFECTED lists cover the new `~/.config` files (`konsolerc`, `krunnerrc`, `kcm_touchpadrc`, `eventscansrc`) so rollback is exact; `verify.sh` gains drift checks for each subsystem, SKIPping gracefully when the target config is absent
 - `apply.sh` gains a "Cross-desktop" section after Plasma wallpaper that runs `manage-cross-desktop.sh apply` (forwarding DRY_RUN); `verify.sh` gains cross-desktop drift checks for wallpaper sync (canonical present, Plasma symlinked, symlink target correct) and theme alignment (GNOME color-schema <-> Plasma DefaultDarkLookAndFeel)
 - `apply.sh` gains an "Accessibility" section that runs `manage-accessibility.sh apply` (forwarding DRY_RUN); `verify.sh` gains accessibility drift checks for GNOME (high-contrast, text-scaling-factor, screen-reader-enabled) and Plasma (Accessibility Enabled, Contrast), SKIPping gracefully when tools/schemas are unavailable
+- `apply.sh` gains a "Flatpak sandbox permissions" section that runs `manage-flatpak.sh apply` (forwarding DRY_RUN); `verify.sh` gains Flatpak drift checks per app/permission, SKIPping gracefully when flatpak or apps are absent
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
