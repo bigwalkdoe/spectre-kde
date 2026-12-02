@@ -24,3 +24,9 @@ org.torproject.torbrowser-launcher.desktop # Tor Browser
 org.telegram.desktop.desktop             # Telegram (upstream id really ends in .desktop.desktop)
 com.spotify.Client.desktop               # Spotify
 vlc.desktop                              # VLC
+com.obsproject.Studio.desktop            # OBS Studio (streaming/recording)
+org.kde.okular.desktop                   # Okular (PDF/document viewer)
+org.kde.spectacle.desktop                # Spectacle (screenshot tool)
+slack.desktop                            # Slack (team chat)
+org.kde.neochat.desktop                  # NeoChat (Matrix)
+org.kde.kwrite.desktop                   # KWrite (text editor)
