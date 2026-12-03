@@ -65,6 +65,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Validated with sshd -t, service restarted via systemctl
   - Requires root/sudo; warns and skips if unavailable
   - Respects DRY_RUN; idempotent
+- Cross-desktop automatic security updates (`scripts/manage-updates.sh` + `config/applied-updates.conf`):
+  - Configures unattended-upgrade (Debian/Ubuntu) or dnf-automatic (RHEL/Fedora)
+  - Sets allowed origins, blacklist, auto-fix-dpkg, minimal steps, email
+  - Enables unattended-upgrades systemd timer
+  - Requires root/sudo; warns and skips if neither tool is installed
+  - Respects DRY_RUN; idempotent
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
@@ -81,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apply.sh` gains a "FirewallD rules" section that runs `manage-firewall.sh apply` (forwarding DRY_RUN); `verify.sh` gains firewall drift checks (zone, services, ports), SKIPping gracefully when firewall-cmd or root/sudo access is absent
 - `apply.sh` gains a "Timeshift system snapshot" section that runs `manage-timeshift.sh apply` (forwarding DRY_RUN); `verify.sh` gains Timeshift drift checks (config validity, schedule mode, retention count), SKIPping gracefully when timeshift or root/sudo access is absent
 - `apply.sh` gains an "SSH daemon hardening" section that runs `manage-ssh.sh apply` (forwarding DRY_RUN); `verify.sh` gains SSH drift checks for all sshd_config settings, SKIPping gracefully when sshd or root/sudo access is absent
+- `apply.sh` gains an "Automatic security updates" section that runs `manage-updates.sh apply` (forwarding DRY_RUN); `verify.sh` gains updates drift checks (origins, blacklist, auto-fix-dpkg, minimal steps, timer enabled), SKIPping gracefully when tools or root/sudo access is absent
 
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
