@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-03
 
 ### Added
 - Shared Plasma utilities library (`scripts/lib/plasma.sh`) with common functions for:
@@ -97,8 +97,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Dock panel detection now correctly handles nested Applets sections in appletsrc
 - Removed hardcoded path in `scripts/clean-plasmashellrc.sh` that caused CI failure
+- All 62 test suites pass
 
-## [1.1.0] - 2026-11-18
+## [Unreleased]
+
+### Added
+### Changed
+### Fixed
 
 ### Added
 - Configurable top-bar network speed modes (`dual`, `download`, `upload`) via `TOPBAR_NETSPEED_MODE`
