@@ -680,6 +680,12 @@ say "Automatic security updates"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-updates.sh" apply || die "updates apply failed"
 
+say "Fail2ban intrusion prevention (sshd, sshd-ddos, recidive jails)"
+# Fail2ban jails are configured via fail2ban-client, then reloaded.
+# Requires root/sudo; warns and skips if unavailable. DRY_RUN is forwarded.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-fail2ban.sh" apply || die "fail2ban apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several

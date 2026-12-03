@@ -964,6 +964,28 @@ else
   SKIP "SSH: sshd not installed"
 fi
 
+echo "--- Fail2ban intrusion prevention ---"
+# Fail2ban jails (manage-fail2ban.sh). SKIPs gracefully when fail2ban-client
+# is not installed or the user lacks root/sudo.
+if command -v fail2ban-client >/dev/null 2>&1; then
+  if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+    SKIP "fail2ban: no root/sudo access, checks skipped"
+  else
+    f2b_drifted=0
+    for f2b_jail in $(awk '/^\[/ { gsub(/[\[\]]/, ""); if ($0 != "jail") print }' "$ROOT/config/applied-fail2ban.conf" 2>/dev/null); do
+      if ! sudo fail2ban-client status "$f2b_jail" >/dev/null 2>&1; then
+        echo "FAIL  fail2ban: jail $f2b_jail not active"
+        f2b_drifted=1
+      fi
+    done
+    if [ "$f2b_drifted" -eq 0 ]; then
+      echo "PASS  Fail2ban matches baseline"
+    fi
+  fi
+else
+  SKIP "fail2ban: fail2ban-client not installed"
+fi
+
 echo "--- Automatic security updates ---"
 # Automatic updates (manage-updates.sh). SKIPs gracefully when neither
 # unattended-upgrade nor dnf-automatic is installed, or root/sudo is absent.
