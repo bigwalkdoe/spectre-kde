@@ -471,6 +471,46 @@ apply_dock_pins() {
     log_ok "dock favorites synced ($count pinned apps)"
 }
 
+apply_lock_shortcut() {
+    # GNOME 51's org.gnome.ScreenSaver service is not activatable, so gsd-media-keys
+    # cannot lock the screen via the 'screensaver' media key. Disable that broken
+    # binding and install a custom shortcut that runs loginctl lock-session instead.
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would bind Super+L to 'loginctl lock-session' (custom GNOME shortcut)"
+        return 0
+    fi
+    local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
+    gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "[]" 2>/dev/null || true
+    gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "['$path']" 2>/dev/null || true
+    gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" name "Lock Screen" 2>/dev/null || true
+    gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" binding "<Super>l" 2>/dev/null || true
+    gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" command "loginctl lock-session" 2>/dev/null || true
+    log_ok "Super+L bound to loginctl lock-session"
+}
+
+check_lock_shortcut() {
+    local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
+    local cur binding cmd
+    cur="$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings 2>/dev/null || true)"
+    case "$cur" in
+        *"$path"*) ;;
+        *) log_err "lock shortcut not registered"; return 1 ;;
+    esac
+    binding="$(gsettings get "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" binding 2>/dev/null || true)"
+    cmd="$(gsettings get "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" command 2>/dev/null || true)"
+    binding="${binding#\'}"; binding="${binding%\'}"
+    cmd="${cmd#\'}"; cmd="${cmd%\'}"
+    if [ "$binding" != "<Super>l" ]; then
+        log_err "lock shortcut binding drift: '$binding' (want '<Super>l')"
+        return 1
+    fi
+    if [ "$cmd" != "loginctl lock-session" ]; then
+        log_err "lock shortcut command drift: '$cmd' (want 'loginctl lock-session')"
+        return 1
+    fi
+    return 0
+}
+
 apply_all() {
     apply_baseline
     apply_extensions
@@ -480,6 +520,7 @@ apply_all() {
     apply_clipboard_hygiene
     apply_dock
     apply_dock_pins
+    apply_lock_shortcut
 }
 
 usage() {
@@ -528,6 +569,7 @@ case "$cmd" in
         check_autostart  || rc=1
         check_dock       || rc=1
         check_dock_pins  || rc=1
+        check_lock_shortcut || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
         ;;
