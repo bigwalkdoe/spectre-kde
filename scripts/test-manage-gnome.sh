@@ -216,7 +216,7 @@ printf 'org.gnome.shell|favorite-apps=[\"wl-clipboard.desktop\", \"firefox.deskt
 # seed an autostart entry
 mkdir -p "$WORK/.config/autostart"
 printf '[Desktop Entry]\nExec=wl-copy\n' > "$WORK/.config/autostart/wl-clipboard.desktop"
-run apply >"$WORK/apply2.log" 2>&1; echo '=== favorite-apps in DB ==='; grep 'favorite-apps' "\$DB" || echo 'NO favorite-apps'
+run apply >"$WORK/apply2.log" 2>&1; echo '=== favorite-apps in DB ==='; grep 'favorite-apps' "$DB" || echo 'NO favorite-apps'
 if ! grep -q 'wl-clipboard' "$DB"; then ok "clipboard utility pruned from favorites"; else no "clipboard utility still in favorites"; fi
 if [ ! -f "$WORK/.config/autostart/wl-clipboard.desktop" ]; then ok "clipboard autostart removed"; else no "clipboard autostart not removed"; fi
 
