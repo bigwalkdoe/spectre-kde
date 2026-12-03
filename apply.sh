@@ -673,6 +673,13 @@ say "SSH daemon hardening"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-ssh.sh" apply || die "ssh apply failed"
 
+say "Automatic security updates"
+# Automatic updates are configured via unattended-upgrade (Debian/Ubuntu)
+# or dnf-automatic (RHEL/Fedora). Requires root/sudo; warns and skips if
+# unavailable. DRY_RUN is forwarded.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-updates.sh" apply || die "updates apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several

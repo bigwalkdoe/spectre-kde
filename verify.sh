@@ -964,6 +964,87 @@ else
   SKIP "SSH: sshd not installed"
 fi
 
+echo "--- Automatic security updates ---"
+# Automatic updates (manage-updates.sh). SKIPs gracefully when neither
+# unattended-upgrade nor dnf-automatic is installed, or root/sudo is absent.
+if command -v unattended-upgrade >/dev/null 2>&1 || command -v dnf-automatic >/dev/null 2>&1; then
+  UPD_CONF="$ROOT/config/applied-updates.conf"
+  if [ -f "$UPD_CONF" ]; then
+    if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+      SKIP "updates: no root/sudo access, checks skipped"
+    else
+      upd_drifted=0
+
+      # Detect which tool is in use
+      if command -v unattended-upgrade >/dev/null 2>&1; then
+        UPD_CONF_PATH="/etc/apt/apt.conf.d/50unattended-upgrades"
+      else
+        UPD_CONF_PATH="/etc/dnf/automatic.conf"
+      fi
+
+      # Check enabled state via systemd timer
+      upd_enabled_want="$(awk -v sec="[updates]" -v k="^enabled=" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && $0 ~ k { sub(k, ""); print; exit }
+        ' "$UPD_CONF" 2>/dev/null)"
+      if [ "$upd_enabled_want" = "true" ]; then
+        if command -v systemctl >/dev/null 2>&1; then
+          if ! sudo systemctl is-enabled unattended-upgrades 2>/dev/null | grep -q enabled; then
+            CHK "updates: unattended-upgrades timer enabled" "true" "disabled"
+            upd_drifted=1
+          fi
+        fi
+      fi
+
+      # Check each config key
+      for upd_key in origin auto-fix-interrupted-dpkg unattended-upgrade minimal-steps install-on-shutdown download-only email blacklist; do
+        upd_want="$(awk -v sec="[updates]" -v k="^${upd_key}=" '
+            $0 == sec { insec=1; next }
+            /^\[/     { insec=0 }
+            insec && $0 ~ k { sub(k, ""); print; exit }
+          ' "$UPD_CONF" 2>/dev/null)"
+        [ -z "$upd_want" ] && continue
+
+        case "$upd_key" in
+          origin)
+            # Check each origin is present (process substitution keeps upd_drifted in scope)
+            while IFS= read -r upd_origin; do
+              [ -z "$upd_origin" ] && continue
+              if ! grep -q "\"${upd_origin}\"" "$UPD_CONF_PATH" 2>/dev/null; then
+                CHK "updates: origin $upd_origin" "present" "missing"
+                upd_drifted=1
+              fi
+            done < <(awk -v sec="[updates]" -v k="^origin=" '
+                $0 == sec { insec=1; next }
+                /^\[/     { insec=0 }
+                insec && $0 ~ k { sub(k, ""); print }
+              ' "$UPD_CONF" 2>/dev/null)
+            ;;
+          *)
+            upd_live="$(grep -i "^[[:space:]]*Unattended-Upgrade::${upd_key}[[:space:]]" "$UPD_CONF_PATH" 2>/dev/null | head -1 | sed 's/^[^"]*"//' | sed 's/".*//' || true)"
+            if [ -z "$upd_live" ]; then
+              CHK "updates: $upd_key" "$upd_want" "(unset)"
+              upd_drifted=1
+            elif [ "$upd_live" != "$upd_want" ]; then
+              CHK "updates: $upd_key" "$upd_want" "$upd_live"
+              upd_drifted=1
+            fi
+            ;;
+        esac
+      done
+
+      if [ "$upd_drifted" -eq 0 ]; then
+        echo "PASS  Automatic updates matches baseline"
+      fi
+    fi
+  else
+    SKIP "updates: config/applied-updates.conf missing"
+  fi
+else
+  SKIP "updates: no automatic update tool installed"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"
