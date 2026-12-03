@@ -59,6 +59,16 @@ mkdir -p "$WORK/.icons/Bibata-Modern-Ice/cursors"
 # --- fake dash-to-dock schema dir so apply_dock actually runs in tests ---
 mkdir -p "$WORK/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
 
+# --- fake .desktop files so resolve-launchers.sh can resolve dock pins ---
+# Without these, resolve-launchers.sh skips every entry (no .desktop files
+# exist in the temp $HOME), apply_dock_pins never writes GNOME favorites, and
+# the dock-pin assertions below fail. VS Code alternatives are deliberately
+# excluded so VS Code is NOT pinned (matches dock-launchers.list comment).
+mkdir -p "$WORK/.local/share/applications"
+for id in org.kde.dolphin.desktop org.kde.konsole.desktop cursor.desktop nvim.desktop virt-manager.desktop md.obsidian.Obsidian.desktop com.google.Chrome.desktop org.mozilla.firefox.desktop org.torproject.torbrowser-launcher.desktop org.telegram.desktop.desktop com.spotify.Client.desktop vlc.desktop com.obsproject.Studio.desktop slack.desktop org.gnome.TextEditor.desktop org.gnome.Nautilus.desktop org.gnome.Calculator.desktop org.gnome.Connections.desktop org.gnome.clocks.desktop; do
+  : > "$WORK/.local/share/applications/$id"
+done
+
 # --- fake system autostart entries ---
 for n in org.kde.kalendarac org.kde.kunifiedpush-distributor org.kde.xwaylandvideobridge; do
   cat > "$SYS_AUTOSTART/$n.desktop" <<EOF
