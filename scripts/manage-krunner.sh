@@ -42,7 +42,7 @@ read_applied() {
 show_status() {
     echo -e "${BLUE}KRunner Status${NC}"
     echo "================"
-    local entry group key val
+    local group key val
     while IFS='|' read -r group key; do
         [ -z "$group" ] && continue
         val="$(kreadconfig6 --file krunnerrc --group "$group" --key "$key" 2>/dev/null || echo "unset")"
@@ -79,7 +79,7 @@ check_krunner() {
         return 0
     fi
 
-    local entry group key live want drifted=0
+    local group key live want drifted=0
     while IFS='|' read -r group key; do
         [ -z "$group" ] && continue
         live="$(kreadconfig6 --file krunnerrc --group "$group" --key "$key" 2>/dev/null || echo "unset")"

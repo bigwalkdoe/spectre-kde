@@ -114,7 +114,7 @@ apply_ssh() {
 
     echo -e "${YELLOW}Applying SSH daemon hardening...${NC}"
 
-    local key want current tmpfile
+    local key want tmpfile
     tmpfile="$(mktemp)"
     cp "$SSHD_CONF" "$tmpfile" 2>/dev/null || true
 

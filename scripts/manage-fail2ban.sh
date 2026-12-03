@@ -25,13 +25,10 @@ NC='\033[0m'
 detect_sudo() {
     if [ "$(id -u)" -eq 0 ]; then
         SUDO=""
-        F2B="fail2ban-client"
     elif command -v sudo >/dev/null 2>&1 && sudo -n true 2>/dev/null; then
         SUDO="sudo"
-        F2B="sudo fail2ban-client"
     else
         SUDO=""
-        F2B="fail2ban-client"
         echo -e "${YELLOW}note:${NC} Fail2ban changes require root (no passwordless sudo), skipping"
     fi
 }

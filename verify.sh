@@ -732,8 +732,6 @@ echo "--- accessibility: high contrast, text scaling, screen reader ---"
 # Accessibility settings (manage-accessibility.sh) applied per-desktop via
 # gsettings (GNOME) and kwriteconfig6 (Plasma). Each check SKIPs gracefully
 # when its tool/schema is unavailable.
-ACC_CONF="$ROOT/config/applied-accessibility.conf"
-
 if command -v gsettings >/dev/null 2>&1; then
   GHC="$(gsettings get org.gnome.desktop.interface high-contrast 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
   GTS="$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"

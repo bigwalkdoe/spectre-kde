@@ -55,7 +55,7 @@ org.gnome.desktop.a11y.applications|screen-reader-enabled
 "
 
 gnome_status() {
-    local entry schema key raw val
+    local schema key raw val
     while IFS='|' read -r schema key; do
         [ -z "$schema" ] && continue
         raw="$(gsettings get "$schema" "$key" 2>/dev/null || true)"
@@ -66,7 +66,7 @@ gnome_status() {
 }
 
 gnome_apply() {
-    local entry schema key want
+    local schema key want
     while IFS='|' read -r schema key; do
         [ -z "$schema" ] && continue
         want="$(section_value GNOME "$key")"
@@ -81,7 +81,7 @@ gnome_apply() {
 }
 
 gnome_check() {
-    local entry schema key live want drifted=0
+    local schema key live want drifted=0
     while IFS='|' read -r schema key; do
         [ -z "$schema" ] && continue
         raw="$(gsettings get "$schema" "$key" 2>/dev/null || true)"
@@ -110,7 +110,7 @@ kdeglobals|Accessibility|Contrast
 "
 
 plasma_status() {
-    local entry file group key val
+    local file group key val
     while IFS='|' read -r file group key; do
         [ -z "$file" ] && continue
         val="$(kreadconfig6 --file "$file" --group "$group" --key "$key" 2>/dev/null || echo "(unavailable)")"
@@ -119,7 +119,7 @@ plasma_status() {
 }
 
 plasma_apply() {
-    local entry file group key want
+    local file group key want
     while IFS='|' read -r file group key; do
         [ -z "$file" ] && continue
         want="$(section_value Plasma "$key")"
@@ -134,7 +134,7 @@ plasma_apply() {
 }
 
 plasma_check() {
-    local entry file group key live want drifted=0
+    local file group key live want drifted=0
     while IFS='|' read -r file group key; do
         [ -z "$file" ] && continue
         live="$(kreadconfig6 --file "$file" --group "$group" --key "$key" 2>/dev/null || echo "(unavailable)")"
@@ -165,22 +165,18 @@ show_status() {
 }
 
 apply_accessibility() {
-    local gnome_ok=1 plasma_ok=1
-
     if have_tool gsettings; then
         echo -e "${YELLOW}Applying GNOME accessibility settings...${NC}"
-        gnome_apply || gnome_ok=0
+        gnome_apply || true
     else
         echo -e "${YELLOW}note: gsettings not installed - GNOME accessibility skipped${NC}"
-        gnome_ok=0
     fi
 
     if have_tool kwriteconfig6; then
         echo -e "${YELLOW}Applying Plasma accessibility settings...${NC}"
-        plasma_apply || plasma_ok=0
+        plasma_apply || true
     else
         echo -e "${YELLOW}note: kwriteconfig6 not installed - Plasma accessibility skipped${NC}"
-        plasma_ok=0
     fi
 
     echo -e "${GREEN}Accessibility applied${NC}"
