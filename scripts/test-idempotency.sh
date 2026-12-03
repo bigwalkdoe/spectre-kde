@@ -15,7 +15,7 @@ mkdir -p "$WORK/home/.local/share/color-schemes" "$WORK/home/.local/share/icons"
 touch "$WORK/home/.local/share/color-schemes/OrchisDark.colors"
 mkdir -p "$WORK/home/.local/share/icons/FairyWren_Dark" "$WORK/home/.local/share/icons/Bibata-Modern-Ice"
 # stub external tools as no-ops
-for t in kwriteconfig6 kreadconfig6 qdbus6 qdbus plasmashell plasma-apply-wallpaperimage kpackagetool6 kapplymousetheme fc-cache gsettings flatpak busctl timeshift sudo firewall-cmd; do
+for t in kwriteconfig6 kreadconfig6 qdbus6 qdbus plasmashell plasma-apply-wallpaperimage kpackagetool6 kapplymousetheme fc-cache gsettings flatpak busctl timeshift sudo firewall-cmd sshd systemctl; do
   printf '#!/usr/bin/env bash\nexit 0\n' > "$WORK/bin/$t"
   chmod +x "$WORK/bin/$t"
 done

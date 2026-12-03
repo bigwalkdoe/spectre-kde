@@ -924,6 +924,46 @@ else
   SKIP "timeshift: timeshift not installed"
 fi
 
+echo "--- SSH daemon hardening ---"
+# SSH settings (manage-ssh.sh). SKIPs gracefully when sshd is not installed
+# or the user lacks root/sudo.
+if command -v sshd >/dev/null 2>&1; then
+  SSH_CONF="$ROOT/config/applied-ssh.conf"
+  if [ -f "$SSH_CONF" ]; then
+    if [ "$(id -u)" -ne 0 ] && ! sudo -n true 2>/dev/null; then
+      SKIP "SSH: no root/sudo access, checks skipped"
+    else
+      ssh_drifted=0
+      for ssh_key in $(awk -v sec="[sshd]" '
+          $0 == sec { insec=1; next }
+          /^\[/     { insec=0 }
+          insec && /=/ { sub("=.*", ""); print }
+        ' "$SSH_CONF" 2>/dev/null); do
+        ssh_want="$(awk -v sec="[sshd]" -v k="^${ssh_key}=" '
+            $0 == sec { insec=1; next }
+            /^\[/     { insec=0 }
+            insec && $0 ~ k { sub(k, ""); print; exit }
+          ' "$SSH_CONF" 2>/dev/null)"
+        ssh_live="$(grep -i "^[[:space:]]*${ssh_key}[[:space:]]" /etc/ssh/sshd_config 2>/dev/null | head -1 | sed 's/^[^ ]*[[:space:]]*//' || true)"
+        if [ -z "$ssh_live" ]; then
+          CHK "SSH: $ssh_key" "$ssh_want" "(unset)"
+          ssh_drifted=1
+        elif [ "$ssh_live" != "$ssh_want" ]; then
+          CHK "SSH: $ssh_key" "$ssh_want" "$ssh_live"
+          ssh_drifted=1
+        fi
+      done
+      if [ "$ssh_drifted" -eq 0 ]; then
+        echo "PASS  SSH matches baseline"
+      fi
+    fi
+  else
+    SKIP "SSH: config/applied-ssh.conf missing"
+  fi
+else
+  SKIP "SSH: sshd not installed"
+fi
+
 echo "--- backup present ---"
 BKL="$(ls -1dt "$HOME"/.config/kde-backups/*/ 2>/dev/null | head -1)"
 CHK "timestamped backup exists" "yes" "$([ -n "$BKL" ] && echo yes || echo no)"

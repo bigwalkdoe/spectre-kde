@@ -666,6 +666,13 @@ say "Timeshift system snapshot (restore points)"
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-timeshift.sh" apply || die "timeshift apply failed"
 
+say "SSH daemon hardening"
+# SSH hardening is applied to sshd_config via direct edits, validated with
+# `sshd -t`, and the service is restarted via systemctl. Requires root/sudo;
+# warns and skips if unavailable. DRY_RUN is forwarded.
+export DRY_RUN="$DRYRUN"
+bash "$ROOT/scripts/manage-ssh.sh" apply || die "ssh apply failed"
+
 say "Verification (pass 1)"
 # Tell verify.sh an apply is in flight, so it defers the reboot-persistence check
 # instead of judging the PREVIOUS run's marker. Also: plasmashell persists several
