@@ -60,7 +60,7 @@ The project is built around a simple contract:
 | **Desktop** | Clean desktop containment (no desktop icons), wallpaper management, polished defaults, cross-desktop wallpaper sync (one canonical image shared by GNOME and Plasma) |
 | **Theming** | Orchis look-and-feel (light/dark), color schemes, icons, cursor, GTK 3/4, splash, optional SDDM theme assets, cross-desktop theme alignment (GNOME color-schema <-> Plasma dark/light LNF) |
 | **Top bar widgets** | Configurable app menu, pager, network speed indicator (modes: dual/download/upload, labels optional), system tray, and clock |
-| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers, Dolphin/Konsole/KRunner/touchpad/KWin-edges/KWin-effects/notification-sounds managers, cross-desktop consistency manager, accessibility manager (high contrast, text scaling, screen reader), Flatpak sandbox permissions manager (per-app filesystem/device/talk-name/env overrides), FirewallD rules manager (zone, services, ports), Timeshift system snapshot manager (restore points), SSH daemon hardening manager (sshd_config settings), automatic security updates manager (unattended-upgrade/dnf-automatic) |
+| **System integration** | Autostart, notifications, night light, power profiles, fonts, KWin rules, keyboard shortcuts/profile helpers, Dolphin/Konsole/KRunner/touchpad/KWin-edges/KWin-effects/notification-sounds managers, cross-desktop consistency manager, accessibility manager (high contrast, text scaling, screen reader), Flatpak sandbox permissions manager (per-app filesystem/device/talk-name/env overrides), FirewallD rules manager (zone, services, ports), Fail2ban intrusion prevention manager (sshd, sshd-ddos, recidive jails), Timeshift system snapshot manager (restore points), SSH daemon hardening manager (sshd_config settings), automatic security updates manager (unattended-upgrade/dnf-automatic) |
 | **Operations** | Interactive menu, doctor/health/system-check, apply/quick-update, backup/rollback/reset/sync/status/detect flows |
 | **Profiles** | Profile export/import and presets (e.g. `profiles/dev`) for repeatable setups |
 | **Testing** | `scripts/run-tests.sh` runs all `scripts/test-*.sh` suites with stubbed KDE tools in temp dirs (no live Plasma session required) |
@@ -156,6 +156,7 @@ Most components can be managed independently via `scripts/manage-*.sh`:
 | `scripts/manage-sddm.sh` | SDDM login screen status/install/reinstall helpers |
 | `scripts/manage-power.sh` | Power profiles (performance/balanced/power saver) |
 | `scripts/manage-profile.sh` | Profile operations (`list`, `show/info`, `import`, `export`, `apply`); profile names are validated |
+| `scripts/manage-fail2ban.sh` | Fail2ban intrusion prevention (`status`/`apply`/`check`): configures sshd, sshd-ddos, recidive jails via fail2ban-client, writes /etc/fail2ban/jail.local, reloads; requires root/sudo, warns and skips if absent |
 | `scripts/enforce-dock-view-settings.sh` | Normalize live dock panel view settings (length/alignment) across existing Plasma screen subgroups |
 | `scripts/clean-backups.sh` | Prune old timestamped backups (keep newest N) |
 

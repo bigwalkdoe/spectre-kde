@@ -71,6 +71,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Enables unattended-upgrades systemd timer
   - Requires root/sudo; warns and skips if neither tool is installed
   - Respects DRY_RUN; idempotent
+- Cross-desktop Fail2ban intrusion prevention (`scripts/manage-fail2ban.sh` + `config/applied-fail2ban.conf`):
+  - Configures sshd, sshd-ddos, and recidive jails via fail2ban-client
+  - Applied to /etc/fail2ban/jail.local then reloaded; requires root/sudo
+  - Warns and skips if fail2ban-client unavailable or no root access
+  - Respects DRY_RUN; idempotent
 
 ### Changed
 - `apply.sh` now invokes `scripts/manage-gnome.sh apply` after the autostart sync, forwarding `DRY_RUN`, so the GNOME baseline + security hardening are enforced by the main apply flow (previously manage-gnome.sh was standalone)
