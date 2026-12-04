@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Combined shell pass: GNOME top bar uses Just Perfection `panel-corner-size=12`; Dash to Dock uses hover/overlap autohide (`autohide=true`, `intellihide=false`, `dock-fixed=false`, `multi-monitor=true`); KDE dock uses `panelVisibility=1` (AutoHide). `scripts/diagnose-gnome-shake.sh` added to attribute the 5-second `meta_window_set_stack_position_no_sync` cadence to a named extension before any fix.
+
 ### Fixed
 - Disable the KWin "Kill Window" shortcut by default (`scripts/shortcuts-declared.conf` now declares `Kill Window=none`). Its interactive selection uses the `pirate` cursor, which Bibata maps to `X_cursor` (a large X/plus); pressing `Meta+Ctrl+Esc` and then clicking the lock screen killed `kscreenlocker_greet` and made KDE unusable. `scripts/manage-shortcuts.sh status/apply` now enforces the disabled binding, with test coverage in `scripts/test-manage-shortcuts.sh`.
 
