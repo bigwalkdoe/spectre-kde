@@ -13,6 +13,9 @@
 #     plasma-notifications.conf, powermanagementprofilesrc) were missing from
 #     BOTH lists - apply mutated them with no way back. Set equality makes
 #     drift fail loudly.
+# (3) --no-sudo must let a session that cannot authenticate sudo finish the
+#     user-level apply: both privileged blocks (the SDDM write and the
+#     lock-screen package repair) need a NO_SUDO guard.
 #
 # Host-independent: static text checks only.
 set -u
@@ -46,6 +49,29 @@ if code "$APPLY" | grep -B4 -A4 'shutdown_shell' | grep -qE 'Restarting plasmash
   ok "restart sits in its own step before layout"
 else
   no "restart sits in its own step before layout" "shutdown_shell not adjacent to 'Restarting plasmashell'"
+fi
+
+# --no-sudo: the option exists so a session without sudo authentication can
+# still apply the user-level desktop. Every privileged block must honour it.
+if grep -qE '^[[:space:]]*--no-sudo\)' "$APPLY"; then
+  ok "apply.sh parses --no-sudo"
+else
+  no "apply.sh parses --no-sudo" "no --no-sudo case in the argument loop"
+fi
+if grep -qE '^# Usage:.*--no-sudo' "$APPLY"; then
+  ok "usage documents --no-sudo"
+else
+  no "usage documents --no-sudo" "missing from the Usage comment"
+fi
+if code "$APPLY" | grep -B12 -F '$SUDO mkdir -p /etc/sddm' | grep -qF 'NO_SUDO'; then
+  ok "SDDM write is guarded by --no-sudo"
+else
+  no "SDDM write is guarded by --no-sudo" "unguarded \$SUDO near /etc/sddm.conf.d"
+fi
+if code "$APPLY" | grep -B8 -F '$SUDO dnf reinstall' | grep -qF 'NO_SUDO'; then
+  ok "lock-screen repair is guarded by --no-sudo"
+else
+  no "lock-screen repair is guarded by --no-sudo" "unguarded \$SUDO near dnf reinstall"
 fi
 
 # Restore/backup set equality (sorted token compare).

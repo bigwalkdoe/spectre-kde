@@ -5,7 +5,7 @@
 #   kwin (decoration/workspaces/effects) -> GTK -> plasmashell restart ->
 #   native scripting layout -> wallpaper -> verification.
 # On failure before completion, the backup is restored automatically.
-# Usage: ./apply.sh [--light|--dark]
+# Usage: ./apply.sh [--light|--dark] [--quick] [--dry-run] [--validate] [--no-sudo]
 set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)" && cd "$ROOT" || exit 1
 
@@ -16,14 +16,16 @@ source "$ROOT/scripts/lib/plasma.sh"
 QUICK=0
 DRYRUN=0
 VALIDATE=0
+NO_SUDO=0
 MODE=""
 for arg in "$@"; do
   case "$arg" in
     --quick) QUICK=1 ;;
     --dry-run) DRYRUN=1 ;;
     --validate) VALIDATE=1 ;;
+    --no-sudo) NO_SUDO=1 ;;
     --light|--dark) MODE="$arg" ;;
-    *) echo "usage: $0 [--light|--dark] [--quick] [--dry-run] [--validate]"; exit 2 ;;
+    *) echo "usage: $0 [--light|--dark] [--quick] [--dry-run] [--validate] [--no-sudo]"; exit 2 ;;
   esac
 done
 MODE="${MODE:---light}"
@@ -344,25 +346,29 @@ EOF
 done
 
 say "SDDM: enterprise login screen (Orchis theme + hardening)"
-if command -v sudo >/dev/null && sudo -n true 2>/dev/null; then
-  SUDO="sudo"
-elif [ "$(id -u)" -eq 0 ]; then
-  SUDO=""
+if [ "$NO_SUDO" -eq 1 ]; then
+  echo "note: --no-sudo: skipping SDDM config (existing /etc/sddm.conf.d is left untouched)"
 else
-  SUDO="sudo"
-  echo "note: SDDM config requires root; will prompt for sudo"
+  if command -v sudo >/dev/null && sudo -n true 2>/dev/null; then
+    SUDO="sudo"
+  elif [ "$(id -u)" -eq 0 ]; then
+    SUDO=""
+  else
+    SUDO="sudo"
+    echo "note: SDDM config requires root; will prompt for sudo"
+  fi
+  $SUDO mkdir -p /etc/sddm.conf.d
+  TMP_SDDM="$(mktemp)"
+  sed "s/^Current=.*/Current=$SDDM_THEME/" "$ROOT/config/applied-sddm.conf" > "$TMP_SDDM"
+  $SUDO cp "$TMP_SDDM" /etc/sddm.conf.d/theme.conf || die "sddm config"
+  rm -f "$TMP_SDDM"
+  $SUDO chmod 644 /etc/sddm.conf.d/theme.conf
+  # Sync the SDDM theme's Login.qml so the installed greeter matches the repo.
+  if [ -d "/usr/share/sddm/themes/$SDDM_THEME" ] && [ -f "$ROOT/assets/sddm-theme/$SDDM_THEME/Login.qml" ]; then
+    $SUDO cp "$ROOT/assets/sddm-theme/$SDDM_THEME/Login.qml" "/usr/share/sddm/themes/$SDDM_THEME/Login.qml" 2>/dev/null && echo "synced SDDM Login.qml"
+  fi
+  echo "Applied enterprise SDDM config to /etc/sddm.conf.d/theme.conf"
 fi
-$SUDO mkdir -p /etc/sddm.conf.d
-TMP_SDDM="$(mktemp)"
-sed "s/^Current=.*/Current=$SDDM_THEME/" "$ROOT/config/applied-sddm.conf" > "$TMP_SDDM"
-$SUDO cp "$TMP_SDDM" /etc/sddm.conf.d/theme.conf || die "sddm config"
-rm -f "$TMP_SDDM"
-$SUDO chmod 644 /etc/sddm.conf.d/theme.conf
-# Sync the SDDM theme's Login.qml so the installed greeter matches the repo.
-if [ -d "/usr/share/sddm/themes/$SDDM_THEME" ] && [ -f "$ROOT/assets/sddm-theme/$SDDM_THEME/Login.qml" ]; then
-  $SUDO cp "$ROOT/assets/sddm-theme/$SDDM_THEME/Login.qml" "/usr/share/sddm/themes/$SDDM_THEME/Login.qml" 2>/dev/null && echo "synced SDDM Login.qml"
-fi
-echo "Applied enterprise SDDM config to /etc/sddm.conf.d/theme.conf"
 
 say "GNOME Settings Daemon Media Keys: install autostart entry for Super+L screen lock"
 mkdir -p "$HOME/.local/share/applications"
@@ -602,7 +608,9 @@ say "Lock screen: ensure system MainBlock.qml is intact"
 # the owning package instead of leaving the broken file in place.
 LOCK_MAIN="${SPECTRE_LOCK_MAIN:-/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/MainBlock.qml}"
 if [ -f "$LOCK_MAIN" ] && [ ! -s "$LOCK_MAIN" ]; then
-  if command -v rpm >/dev/null 2>&1 && rpm -qf "$LOCK_MAIN" >/dev/null 2>&1; then
+  if [ "$NO_SUDO" -eq 1 ]; then
+    echo "WARN: --no-sudo: cannot repair empty $LOCK_MAIN"
+  elif command -v rpm >/dev/null 2>&1 && rpm -qf "$LOCK_MAIN" >/dev/null 2>&1; then
     LOCK_PKG="$(rpm -qf "$LOCK_MAIN")"
     if command -v dnf >/dev/null 2>&1; then
       $SUDO dnf reinstall -y "$LOCK_PKG" >/dev/null 2>&1 && echo "repaired empty lock screen MainBlock.qml" || echo "WARN: could not repair $LOCK_MAIN"
