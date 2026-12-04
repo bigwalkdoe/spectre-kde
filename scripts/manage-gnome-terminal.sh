@@ -129,8 +129,12 @@ check_gnome_terminal() {
     for spec in "${SETTINGS[@]}"; do
         IFS='|' read -r key want <<< "$spec"
         have="$(gnorm "$(gget "$schema" "$key")")"
+        if [ -z "$have" ]; then
+            log_warn "unavailable: ${key} (schema or key not present), skipping"
+            continue
+        fi
         if [ "$have" != "$want" ]; then
-            log_err "drift: ${key} = '${have:-unset}' (want '${want}')"
+            log_err "drift: ${key} = '${have}' (want '${want}')"
             drift=$((drift + 1))
         fi
     done

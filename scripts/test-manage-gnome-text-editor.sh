@@ -57,7 +57,7 @@ else
 fi
 
 echo "=== test-manage-gnome-text-editor: check detects drift ==="
-sed -i 's/|custom-font=Monospace 12/|font=Monospace 14/' "$DB"
+sed -i 's/|custom-font=Monospace 12/|custom-font=Monospace 14/' "$DB"
 if run check >/dev/null 2>&1; then
   no "check does not detect drift"
 else

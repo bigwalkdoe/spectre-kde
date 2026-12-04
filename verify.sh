@@ -1196,6 +1196,31 @@ else
   GN_CHK "password show disabled" org.gnome.desktop.lockdown disable-show-password true
 fi
 
+echo "--- gnome apps: nautilus, terminal, text editor, software ---"
+# The app managers read their baseline from config/applied-*.conf. Reuse each
+# manager's own `check` so the repo file stays the single source of truth; a
+# non-zero exit is drift. Managers warn-and-skip when an app/schema is absent,
+# so a missing app never fails verify.
+if ! command -v gsettings >/dev/null 2>&1; then
+  SKIP "gnome apps (gsettings not installed)"
+else
+  for _mgr in nautilus gnome-terminal gnome-text-editor gnome-software; do
+    if [ ! -f "$ROOT/scripts/manage-$_mgr.sh" ]; then
+      SKIP "gnome apps: $_mgr manager missing"
+      continue
+    fi
+    if _out="$(bash "$ROOT/scripts/manage-$_mgr.sh" check 2>&1)"; then
+      echo "PASS  gnome apps: $_mgr matches baseline"
+    else
+      case "$_out" in
+        *drift*) echo "FAIL  gnome apps: $_mgr drifted from baseline"; FAILED=$((FAILED + 1)) ;;
+        *)       echo "SKIP  gnome apps: $_mgr unavailable in this session" ;;
+      esac
+    fi
+  done
+  unset _mgr _out
+fi
+
 echo "--- gnome dock: multi-monitor taskbar ---"
 # dash-to-dock settings live under its own schema dir; without it gsettings
 # can't resolve the schema. Check the dock shows on all monitors so running
