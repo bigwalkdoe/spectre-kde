@@ -102,8 +102,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- GNOME app component managers (each `status`/`apply`/`check`, warn-and-skip-if-absent, idempotent):
+  - `scripts/manage-nautilus.sh` + `config/applied-nautilus.conf`: Nautilus view settings (hidden files, thumbnails, location entry, sort order, tree view)
+  - `scripts/manage-gnome-terminal.sh` + `config/applied-gnome-terminal.conf`: GNOME Terminal default profile (font, colors, scrollback, tab bar, cursor, bell)
+  - `scripts/manage-gnome-text-editor.sh` + `config/applied-gnome-text-editor.conf`: GNOME Text Editor (font, line numbers, wrap, theme, tab width, indent style)
+  - `scripts/manage-gnome-software.sh` + `config/applied-gnome-software.conf`: GNOME Software (auto-updates, update notifications, ratings, review karma)
+  - Each has a `scripts/test-manage-*.sh` suite running with a stubbed `gsettings` in a temp `$HOME`
+- `apply.sh` invokes all 4 GNOME app managers after the GNOME baseline
+- `verify.sh` checks GNOME app settings for drift and SKIPs when an app/schema is unavailable
+- `backup.sh`/`restore-backup.sh` back up and restore `~/.config/dconf/user` so GNOME app settings roll back with the rest
+
 ### Changed
 ### Fixed
+
+## [1.1.0] - 2026-11-18
 
 ### Added
 - Configurable top-bar network speed modes (`dual`, `download`, `upload`) via `TOPBAR_NETSPEED_MODE`
