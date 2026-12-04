@@ -51,14 +51,15 @@ if [ "$DRYRUN" -eq 1 ]; then
   echo "  6. Configure GTK 3/4 themes"
   echo "  7. Configure SDDM, autostart, baloo, power management, notifications"
   echo "  8. Apply GNOME baseline + security hardening (scripts/manage-gnome.sh)"
-  echo "  9. Apply global shortcuts config"
-  echo " 10. Convert desktop to clean containment (no icons)"
-  echo " 11. Restart plasmashell"
-  echo " 12. Apply panel layout (top bar + dock) via Plasma scripting API"
-  echo " 13. Curate system tray"
-  echo " 14. Set panel visibility to dodge windows"
-  echo " 15. Install/set wallpaper"
-  echo " 16. Run verification (pass 1 + pass 2)"
+  echo "  9. Apply GNOME app settings (Nautilus, Terminal, Text Editor, Software)"
+  echo " 10. Apply global shortcuts config"
+  echo " 11. Convert desktop to clean containment (no icons)"
+  echo " 12. Restart plasmashell"
+  echo " 13. Apply panel layout (top bar + dock) via Plasma scripting API"
+  echo " 14. Curate system tray"
+  echo " 15. Set panel visibility to dodge windows"
+  echo " 16. Install/set wallpaper"
+  echo " 17. Run verification (pass 1 + pass 2)"
   echo ""
   bash "$ROOT/scripts/preflight-check.sh" "$MODE" || true
   echo ""
@@ -380,6 +381,14 @@ say "GNOME: baseline + security hardening (scripts/manage-gnome.sh)"
 # on unavailable schemas. DRY_RUN is forwarded so --dry-run changes nothing.
 export DRY_RUN="$DRYRUN"
 bash "$ROOT/scripts/manage-gnome.sh" apply || die "GNOME baseline apply failed"
+
+say "GNOME apps: Nautilus, GNOME Terminal, GNOME Text Editor, GNOME Software"
+# Each manager reads config/applied-*.conf, writes via gsettings, warns and
+# skips when its schema/app is unavailable, and is safe to re-run.
+bash "$ROOT/scripts/manage-nautilus.sh" apply || die "nautilus apply failed"
+bash "$ROOT/scripts/manage-gnome-terminal.sh" apply || die "gnome-terminal apply failed"
+bash "$ROOT/scripts/manage-gnome-text-editor.sh" apply || die "gnome-text-editor apply failed"
+bash "$ROOT/scripts/manage-gnome-software.sh" apply || die "gnome-software apply failed"
 
 say "Theme toggle: install desktop entry"
 mkdir -p "$HOME/.local/share/applications"
