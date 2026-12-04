@@ -1236,6 +1236,23 @@ else
   unset _mgr _out
 fi
 
+echo "--- gnome topbar: rounded corners ---"
+# Just Perfection exposes the rounded top-bar corner radius. This is independent
+# of dash-to-dock, so check it even when the dock extension is absent.
+TOPBAR_CORNER="$(gsettings get org.gnome.shell.extensions.just-perfection panel-corner-size 2>/dev/null || true)"
+case "$TOPBAR_CORNER" in
+  uint32\ *) TOPBAR_CORNER="${TOPBAR_CORNER#* }" ;;
+  \'*) TOPBAR_CORNER="${TOPBAR_CORNER#\'}"; TOPBAR_CORNER="${TOPBAR_CORNER%\'*}" ;;
+esac
+if [ -z "$TOPBAR_CORNER" ]; then
+  SKIP "gnome topbar: panel corner size (unreadable in this session)"
+elif [ "$TOPBAR_CORNER" = "12" ]; then
+  echo "PASS  gnome topbar: panel corner size = 12"
+else
+  echo "FAIL  gnome topbar: panel corner size  (expected '12', got '$TOPBAR_CORNER')"
+  FAILED=$((FAILED + 1))
+fi
+
 echo "--- gnome dock: multi-monitor taskbar ---"
 # dash-to-dock settings live under its own schema dir; without it gsettings
 # can't resolve the schema. Check the dock shows on all monitors so running
@@ -1264,21 +1281,6 @@ if [ -d "$HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
   DOCK_CHK "dock fixed = false" dock-fixed false
   DOCK_CHK "dock autohide on" autohide true
   DOCK_CHK "dock intellihide off" intellihide false
-
-  # Just Perfection exposes the rounded top-bar corner radius.
-  TOPBAR_CORNER="$(gsettings get org.gnome.shell.extensions.just-perfection panel-corner-size 2>/dev/null || true)"
-  case "$TOPBAR_CORNER" in
-    uint32\ *) TOPBAR_CORNER="${TOPBAR_CORNER#* }" ;;
-    \'*) TOPBAR_CORNER="${TOPBAR_CORNER#\'}"; TOPBAR_CORNER="${TOPBAR_CORNER%\'*}" ;;
-  esac
-  if [ -z "$TOPBAR_CORNER" ]; then
-    SKIP "gnome topbar: panel corner size (unreadable in this session)"
-  elif [ "$TOPBAR_CORNER" = "12" ]; then
-    echo "PASS  gnome topbar: panel corner size = 12"
-  else
-    echo "FAIL  gnome topbar: panel corner size  (expected '12', got '$TOPBAR_CORNER')"
-    FAILED=$((FAILED + 1))
-  fi
 
   # Verify GNOME dock favorites match dock-launchers.list — if someone removed
   # an app from favorites manually, apply.sh will restore it on next run, but

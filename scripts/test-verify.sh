@@ -112,6 +112,24 @@ lacks(){
   esac
 }
 
+echo "=== test-verify: topbar corner check runs without dash-to-dock ==="
+NODOCK_HOME="$WORK/home-nodock"
+mkdir -p "$NODOCK_HOME/.config" "$WORK/nodock"
+cp "$WORK/cfgok/"* "$WORK/nodock/" 2>/dev/null || true
+# Override only the corner key for this fixture; the dock keys are absent because
+# the dash-to-dock schema dir is not created under NODOCK_HOME.
+cat > "$WORK/nodock/gsettings" <<'STUB'
+#!/bin/sh
+if [ "$3" = "panel-corner-size" ]; then echo "12"; exit 0; fi
+exec "$WORK/cfgok/gsettings" "$@"
+STUB
+chmod +x "$WORK/nodock/gsettings"
+OUT="$(PATH="$WORK/nodock:$PATH" HOME="$NODOCK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "PASS  gnome topbar: panel corner size = 12" \
+  "topbar corner reports PASS without dash-to-dock"
+lacks "SKIP  gnome topbar: panel corner size" \
+  "topbar corner not skipped without dash-to-dock"
+
 echo "=== test-verify: health checks that read a log ==="
 
 # A journal that reads fine and has nothing wrong with it. The crash-line count

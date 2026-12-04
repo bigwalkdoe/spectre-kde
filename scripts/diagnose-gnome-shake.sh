@@ -13,9 +13,17 @@ set -u
 EXT="${1:-}"
 WINDOW="${WINDOW:-30}"
 PATTERN='meta_window_set_stack_position_no_sync'
+WAS_DISABLED=0
 
 count_lines() {
   journalctl -b --no-pager 2>/dev/null | grep -c "$PATTERN" || true
+}
+
+restore_extension() {
+  if [ "$WAS_DISABLED" -eq 1 ]; then
+    echo "re-enabling $EXT"
+    gnome-extensions enable "$EXT" >/dev/null 2>&1 || true
+  fi
 }
 
 if [ -n "$EXT" ]; then
@@ -25,7 +33,8 @@ if [ -n "$EXT" ]; then
   fi
   echo "disabling $EXT for ${WINDOW}s"
   gnome-extensions disable "$EXT" || { echo "could not disable $EXT" >&2; exit 1; }
-  trap 'echo "re-enabling $EXT"; gnome-extensions enable "$EXT" >/dev/null 2>&1 || true' EXIT
+  WAS_DISABLED=1
+  trap restore_extension EXIT INT TERM
 fi
 
 before="$(count_lines)"
