@@ -123,10 +123,13 @@ restore_backup() {
   # dconf: GNOME app settings (Nautilus, Terminal, Text Editor, Software) are
   # written via gsettings into ~/.config/dconf/user. Restore it as a block and
   # bounce the dconf service so the restored values are what the session reads.
-  if [ -d "$BK/dconf" ]; then
+  if [ -f "$BK/dconf/user" ]; then
     mkdir -p "$HOME/.config/dconf"
-    cp -a "$BK/dconf/user" "$HOME/.config/dconf/user"
-    [ -n "$QUIET" ] || echo "  restored dconf/user (GNOME app settings)"
+    if cp -a "$BK/dconf/user" "$HOME/.config/dconf/user"; then
+      [ -n "$QUIET" ] || echo "  restored dconf/user (GNOME app settings)"
+    else
+      echo "  WARN: could not restore dconf/user" >&2
+    fi
   else
     rm -f "$HOME/.config/dconf/user"
     [ -n "$QUIET" ] || echo "  removed dconf/user (absent before this apply)"

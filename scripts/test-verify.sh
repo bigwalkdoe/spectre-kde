@@ -313,6 +313,42 @@ cp "$CFGOK_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$CFGDRIFT_HOME
 OUT="$(PATH="$WORK/cfgdrift:$PATH" HOME="$CFGDRIFT_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
 has "FAIL  gnome: screen lock enabled  (expected 'true', got 'false')" \
   "gnome: drifted screen lock reports FAIL"
+has "FAIL  gnome apps: nautilus drifted from baseline" \
+  "gnome app drift reports FAIL"
+
+# Unavailable apps must SKIP, not PASS: the manager exits 0 after verifying
+# nothing, so verify.sh has to read the "nothing verified" marker.
+set_new appskip
+stub appskip journalctl 'echo "systemd: Started Session 12 of user deon."'
+stub appskip fc-cache 'exit 0'
+for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme plasma-apply-desktoptheme plasma-apply-lookandfeel plasma-apply-wallpaperimage kwriteconfig6 uuidgen flock cmp timeout sddm-greeter-qt6; do
+  case "$cmd" in
+    plasmashell) stub appskip "$cmd" 'if [ "$1" = "--version" ]; then echo "plasmashell 6.3.4"; fi; exit 0' ;;
+    systemctl) stub appskip "$cmd" 'if [ "$1" = "--user" ] && [ "$2" = "is-active" ]; then echo "active"; fi; exit 0' ;;
+    *) stub appskip "$cmd" 'exit 0' ;;
+  esac
+done
+cp "$WORK/cfgok/kreadconfig6" "$WORK/appskip/kreadconfig6"
+cp "$WORK/cfgok/gdbus" "$WORK/appskip/gdbus"
+# gsettings: GNOME hardening keys return baseline; app schemas are absent.
+stub appskip gsettings 'case "$2" in
+  org.gnome.desktop.*) case "$3" in
+    lock-enabled) echo "true" ;;
+    lock-delay) echo "uint32 0" ;;
+    idle-activation-enabled) echo "true" ;;
+    disable-lock-screen) echo "false" ;;
+    enable) echo "false" ;;
+    remember-recent-files) echo "false" ;;
+    idle-delay) echo "uint32 300" ;;
+    *) echo "(unset)" ;;
+  esac ;;
+  *) exit 1 ;;
+esac'
+OUT="$(PATH="$WORK/appskip:$PATH" HOME="$CFGOK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "SKIP  gnome apps: nautilus unavailable in this session" \
+  "gnome app with no readable schema reports SKIP"
+lacks "PASS  gnome apps: nautilus" \
+  "gnome app with no readable schema never reports PASS"
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then

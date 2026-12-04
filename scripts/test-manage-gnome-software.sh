@@ -12,20 +12,32 @@ DB="$WORK/gsettings.db"
 : > "$DB"
 mkdir -p "$WORK/bin"
 
-# --- stub gsettings: schema|key=value store ---
+# --- stub gsettings: typed output, unknown keys rejected, bools validated ---
 cat > "$WORK/bin/gsettings" <<'STUB'
 #!/bin/sh
 db="${GSETTINGS_STUB_DB:?}"
 cmd="$1"; shift
+schema="$1"; key="$2"
+
+[ "$schema" = org.gnome.software ] || exit 1
+case "$key" in
+  allow-updates|download-updates|download-updates-notify|show-ratings) kind=bool ;;
+  review-karma-required) kind=int ;;
+  *) exit 1 ;;
+esac
+
 case "$cmd" in
   get)
-    schema="$1"; key="$2"
     val="$(awk -v p="$schema|$key=" 'index($0,p)==1 {print substr($0, length(p)+1); exit}' "$db")"
     [ -n "$val" ] || exit 1
     printf '%s\n' "$val"
     ;;
   set)
-    schema="$1"; key="$2"; val="$3"
+    val="$3"
+    case "$kind" in
+      bool) case "$val" in true|false) ;; *) exit 1 ;; esac ;;
+      int)  case "$val" in ''|*[!0-9]*) exit 1 ;; esac ;;
+    esac
     tmp="$(mktemp)"
     awk -v p="$schema|$key=" 'index($0,p)==1 {next} {print}' "$db" > "$tmp"
     printf '%s|%s=%s\n' "$schema" "$key" "$val" >> "$tmp"
@@ -43,11 +55,13 @@ run(){
 
 echo "=== test-manage-gnome-software: apply ==="
 run apply >/dev/null 2>&1
-if grep -q 'org.gnome.software|allow-updates=true' "$DB"; then
-  ok "allow-updates applied"
-else
-  no "allow-updates not applied"
-fi
+for want in 'org.gnome.software|allow-updates=true' 'org.gnome.software|review-karma-required=0'; do
+  if grep -qF "$want" "$DB"; then
+    ok "$(printf '%s' "$want" | sed 's/.*|//') applied"
+  else
+    no "$want not applied"
+  fi
+done
 
 echo "=== test-manage-gnome-software: check passes after apply ==="
 if run check >/dev/null 2>&1; then
@@ -72,6 +86,42 @@ if cmp -s "$DB" "$DB.bak"; then
   ok "dry run leaves DB untouched"
 else
   no "dry run modifies DB"
+fi
+
+echo "=== test-manage-gnome-software: missing schema is skipped ==="
+mkdir -p "$WORK/noschema"
+printf '#!/bin/sh\nexit 1\n' > "$WORK/noschema/gsettings"
+chmod +x "$WORK/noschema/gsettings"
+if PATH="$WORK/noschema:$WORK/bin:$PATH" HOME="$WORK" GSETTINGS_STUB_DB="$DB" \
+   bash "$ROOT/scripts/manage-gnome-software.sh" apply >/dev/null 2>&1; then
+  ok "missing schema apply exits 0"
+else
+  no "missing schema apply is not a graceful skip"
+fi
+out="$(PATH="$WORK/noschema:$WORK/bin:$PATH" HOME="$WORK" GSETTINGS_STUB_DB="$DB" \
+       bash "$ROOT/scripts/manage-gnome-software.sh" check 2>&1)" && rc=0 || rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'nothing verified'; then
+  ok "missing schema check reports nothing verified"
+else
+  no "missing schema check did not skip cleanly" "$out"
+fi
+
+echo "=== test-manage-gnome-software: empty config is a no-op ==="
+mkdir -p "$WORK/emptyrepo/scripts" "$WORK/emptyrepo/config"
+cp "$ROOT/scripts/manage-gnome-software.sh" "$WORK/emptyrepo/scripts/"
+: > "$WORK/emptyrepo/config/applied-gnome-software.conf"
+if PATH="$WORK/bin:$PATH" HOME="$WORK" GSETTINGS_STUB_DB="$DB" \
+   bash "$WORK/emptyrepo/scripts/manage-gnome-software.sh" apply >/dev/null 2>&1; then
+  ok "empty config apply exits 0"
+else
+  no "empty config apply fails"
+fi
+out="$(PATH="$WORK/bin:$PATH" HOME="$WORK" GSETTINGS_STUB_DB="$DB" \
+       bash "$WORK/emptyrepo/scripts/manage-gnome-software.sh" check 2>&1)" && rc=0 || rc=$?
+if [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q 'nothing verified'; then
+  ok "empty config check reports nothing verified"
+else
+  no "empty config check did not skip cleanly" "$out"
 fi
 
 echo "--- result ---"

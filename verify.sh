@@ -1198,9 +1198,9 @@ fi
 
 echo "--- gnome apps: nautilus, terminal, text editor, software ---"
 # The app managers read their baseline from config/applied-*.conf. Reuse each
-# manager's own `check` so the repo file stays the single source of truth; a
-# non-zero exit is drift. Managers warn-and-skip when an app/schema is absent,
-# so a missing app never fails verify.
+# manager's own `check` so the repo file stays the single source of truth. A
+# non-zero exit means drift; a zero exit that verified nothing (no schema, app,
+# or profile) is SKIP, never PASS. Missing apps therefore never fail verify.
 if ! command -v gsettings >/dev/null 2>&1; then
   SKIP "gnome apps (gsettings not installed)"
 else
@@ -1210,7 +1210,10 @@ else
       continue
     fi
     if _out="$(bash "$ROOT/scripts/manage-$_mgr.sh" check 2>&1)"; then
-      echo "PASS  gnome apps: $_mgr matches baseline"
+      case "$_out" in
+        *"nothing verified"*) echo "SKIP  gnome apps: $_mgr unavailable in this session" ;;
+        *)                   echo "PASS  gnome apps: $_mgr matches baseline" ;;
+      esac
     else
       case "$_out" in
         *drift*) echo "FAIL  gnome apps: $_mgr drifted from baseline"; FAILED=$((FAILED + 1)) ;;

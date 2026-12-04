@@ -129,16 +129,15 @@ PLASMA_ONLY_AUTOSTART=(
 
 # --- Helpers ----------------------------------------------------------------
 gget()  { gsettings get "$1" "$2" 2>/dev/null || true; }
-# Normalize a gsettings value for comparison: strip surrounding quotes and a
-# gsettings type prefix (e.g. "uint32 0" -> "0", "int32 300" -> "300").
-# String values are always quoted by gsettings, so stripping the prefix only
-# ever touches unquoted booleans/integers; lowercase multi-word strings are
-# quoted and therefore unaffected.
+# Normalize a gsettings value for comparison. Quoted strings are unwrapped
+# without touching their contents; unquoted scalars lose a leading type token
+# (e.g. "uint32 0" -> "0"). A quoted lowercase multi-word string survives.
 gnorm() {
     local v="$1"
-    v="$(printf '%s' "$v" | sed -e "s/^'//" -e "s/'$//")"
     case "$v" in
-        [a-z]*' '*) v="${v#* }" ;;
+        \'*\') v="${v#\'}"; v="${v%\'}" ;;
+        uint32\ *|int32\ *|uint64\ *|int64\ *|uint16\ *|int16\ *|byte\ *|handle\ *|double\ *)
+            v="${v#* }" ;;
     esac
     printf '%s\n' "$v"
 }

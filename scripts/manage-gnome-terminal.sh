@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # spectre-desktop -- scripts/manage-gnome-terminal.sh
-# Manage GNOME Terminal profile settings via gsettings.
+# Manage GNOME Terminal settings via gsettings.
 #
-# The settings are applied to the user's default terminal profile, whose UUID
-# is read from org.gnome.Terminal.ProfilesList. If no profile exists the
-# manager warns and skips (GNOME Terminal may not be installed).
+# Profile settings are applied to the user's default terminal profile, whose
+# UUID is read from org.gnome.Terminal.ProfilesList. If no profile exists the
+# profile entries are warned and skipped; literal-schema entries still apply.
 #
 # Commands:
 #   status       show current values vs the baseline (default)
@@ -25,11 +25,13 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DRY_RUN="${DRY_RUN:-0}"
 CONF="$ROOT/config/applied-gnome-terminal.conf"
 
-# key|value. Sourced from the applied config so the repo file is the single
-# source of truth; falls back to the built-in defaults if absent.
+# schema|key|value. `profile` resolves to the relocatable default-profile
+# schema at runtime; a literal schema name is used as-is. Sourced from the
+# applied config so the repo file is the single source of truth; falls back to
+# the built-in defaults if absent.
 SETTINGS=()
 if [ -f "$CONF" ]; then
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in
             ''|'#'*) continue ;;
         esac
@@ -37,23 +39,28 @@ if [ -f "$CONF" ]; then
     done < "$CONF"
 else
     SETTINGS=(
-        "font|Monospace 12"
-        "use-system-font|false"
-        "foreground-color|#FFFFFF"
-        "background-color|#000000"
-        "scrollback-lines|10000"
-        "tab-bar-policy|automatic"
-        "cursor-shape|block"
-        "audible-bell|false"
+        "profile|font|Monospace 12"
+        "profile|use-system-font|false"
+        "profile|use-theme-colors|false"
+        "profile|foreground-color|#FFFFFF"
+        "profile|background-color|#000000"
+        "profile|scrollback-lines|10000"
+        "profile|cursor-shape|block"
+        "profile|audible-bell|false"
+        "org.gnome.Terminal.Legacy.Settings|tab-policy|automatic"
     )
 fi
 
 gget()  { gsettings get "$1" "$2" 2>/dev/null || true; }
+# Normalize a gsettings value for comparison. Quoted strings are unwrapped
+# without touching their contents; unquoted scalars lose a leading type token
+# (e.g. "uint32 0" -> "0"). A quoted lowercase multi-word string survives.
 gnorm() {
     local v="$1"
-    v="$(printf '%s' "$v" | sed -e "s/^'//" -e "s/'$//")"
     case "$v" in
-        [a-z]*' '*) v="${v#* }" ;;
+        \'*\') v="${v#\'}"; v="${v%\'}" ;;
+        uint32\ *|int32\ *|uint64\ *|int64\ *|uint16\ *|int16\ *|byte\ *|handle\ *|double\ *)
+            v="${v#* }" ;;
     esac
     printf '%s\n' "$v"
 }
@@ -67,18 +74,31 @@ get_default_profile() {
 }
 
 profile_schema() {
-    printf 'org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:%s\n' "$1"
+    printf 'org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:%s/\n' "$1"
+}
+
+# Resolve a config schema token. `profile` needs a profile UUID; literal
+# schemas are returned unchanged. Returns 1 when a profile entry is requested
+# but no default profile exists.
+resolve_schema() {
+    local token="$1" profile="${2:-}"
+    case "$token" in
+        profile)
+            [ -n "$profile" ] || return 1
+            profile_schema "$profile" ;;
+        *) printf '%s\n' "$token" ;;
+    esac
 }
 
 apply_gnome_terminal() {
-    local profile schema spec key want
-    if ! profile="$(get_default_profile)"; then
-        log_warn "no default GNOME Terminal profile found; skipping"
-        return 0
-    fi
-    schema="$(profile_schema "$profile")"
+    local profile schema spec stoken key want
+    profile="$(get_default_profile || true)"
     for spec in "${SETTINGS[@]}"; do
-        IFS='|' read -r key want <<< "$spec"
+        IFS='|' read -r stoken key want <<< "$spec"
+        if ! schema="$(resolve_schema "$stoken" "$profile")"; then
+            log_warn "no default GNOME Terminal profile; skipping ${key}"
+            continue
+        fi
         if [ "$DRY_RUN" = 1 ]; then
             echo "would set ${schema} ${key} = ${want}"
             continue
@@ -86,25 +106,26 @@ apply_gnome_terminal() {
         if gsettings set "$schema" "$key" "$want" 2>/dev/null; then
             log_ok "${key} = ${want}"
         else
-            log_warn "skipped ${key} (schema or key unavailable)"
+            log_warn "skipped ${schema} ${key} (schema or key unavailable)"
         fi
     done
 }
 
 status_gnome_terminal() {
-    local profile schema spec key want have drift=0
-    if ! profile="$(get_default_profile)"; then
-        log_warn "no default GNOME Terminal profile found"
-        return 0
-    fi
-    schema="$(profile_schema "$profile")"
+    local profile schema spec stoken key want have drift=0 missing=0
+    profile="$(get_default_profile || true)"
     echo -e "${BLUE}GNOME Terminal settings:${NC}"
     for spec in "${SETTINGS[@]}"; do
-        IFS='|' read -r key want <<< "$spec"
+        IFS='|' read -r stoken key want <<< "$spec"
+        if ! schema="$(resolve_schema "$stoken" "$profile")"; then
+            printf '  %-25s %s\n' "$key" "(no profile)"
+            missing=$((missing + 1))
+            continue
+        fi
         have="$(gnorm "$(gget "$schema" "$key")")"
         if [ -z "$have" ]; then
             printf '  %-25s %s\n' "$key" "(unavailable)"
-            drift=$((drift + 1))
+            missing=$((missing + 1))
         elif [ "$have" = "$want" ]; then
             printf '  %-25s %s\n' "$key" "$have"
         else
@@ -112,32 +133,41 @@ status_gnome_terminal() {
             drift=$((drift + 1))
         fi
     done
-    if [ "$drift" -eq 0 ]; then
+    if [ "$drift" -eq 0 ] && [ "$missing" -eq 0 ]; then
         log_ok "GNOME Terminal matches baseline (0 drift)"
+    elif [ "$drift" -eq 0 ]; then
+        log_warn "${missing} item(s) unavailable"
+    elif [ "$missing" -gt 0 ]; then
+        log_warn "${drift} item(s) differ from baseline, ${missing} unavailable"
     else
         log_warn "${drift} item(s) differ from baseline"
     fi
 }
 
 check_gnome_terminal() {
-    local profile schema spec key want have drift=0
-    if ! profile="$(get_default_profile)"; then
-        log_warn "no default GNOME Terminal profile found; skipping check"
-        return 0
-    fi
-    schema="$(profile_schema "$profile")"
+    local profile schema spec stoken key want have drift=0 checked=0
+    profile="$(get_default_profile || true)"
     for spec in "${SETTINGS[@]}"; do
-        IFS='|' read -r key want <<< "$spec"
+        IFS='|' read -r stoken key want <<< "$spec"
+        if ! schema="$(resolve_schema "$stoken" "$profile")"; then
+            log_warn "unavailable: ${key} (no default profile), skipping"
+            continue
+        fi
         have="$(gnorm "$(gget "$schema" "$key")")"
         if [ -z "$have" ]; then
             log_warn "unavailable: ${key} (schema or key not present), skipping"
             continue
         fi
+        checked=$((checked + 1))
         if [ "$have" != "$want" ]; then
             log_err "drift: ${key} = '${have}' (want '${want}')"
             drift=$((drift + 1))
         fi
     done
+    if [ "$checked" -eq 0 ]; then
+        log_warn "nothing verified (GNOME Terminal schema or profile unavailable)"
+        return 0
+    fi
     return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
 }
 

@@ -25,7 +25,7 @@ CONF="$ROOT/config/applied-gnome-text-editor.conf"
 # single source of truth; falls back to the built-in defaults if absent.
 SETTINGS=()
 if [ -f "$CONF" ]; then
-    while IFS= read -r line; do
+    while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in
             ''|'#'*) continue ;;
         esac
@@ -40,16 +40,20 @@ else
         "org.gnome.TextEditor|wrap-text|true"
         "org.gnome.TextEditor|style-scheme|Adwaita-dark"
         "org.gnome.TextEditor|tab-width|4"
-        "org.gnome.TextEditor|indent-style|spaces"
+        "org.gnome.TextEditor|indent-style|space"
     )
 fi
 
 gget()  { gsettings get "$1" "$2" 2>/dev/null || true; }
+# Normalize a gsettings value for comparison. Quoted strings are unwrapped
+# without touching their contents; unquoted scalars lose a leading type token
+# (e.g. "uint32 0" -> "0"). A quoted lowercase multi-word string survives.
 gnorm() {
     local v="$1"
-    v="$(printf '%s' "$v" | sed -e "s/^'//" -e "s/'$//")"
     case "$v" in
-        [a-z]*' '*) v="${v#* }" ;;
+        \'*\') v="${v#\'}"; v="${v%\'}" ;;
+        uint32\ *|int32\ *|uint64\ *|int64\ *|uint16\ *|int16\ *|byte\ *|handle\ *|double\ *)
+            v="${v#* }" ;;
     esac
     printf '%s\n' "$v"
 }
@@ -71,14 +75,14 @@ apply_gnome_text_editor() {
 }
 
 status_gnome_text_editor() {
-    local spec schema key want have drift=0
+    local spec schema key want have drift=0 missing=0
     echo -e "${BLUE}GNOME Text Editor settings:${NC}"
     for spec in "${SETTINGS[@]}"; do
         IFS='|' read -r schema key want <<< "$spec"
         have="$(gnorm "$(gget "$schema" "$key")")"
         if [ -z "$have" ]; then
             printf '  %-25s %s\n' "$key" "(unavailable)"
-            drift=$((drift + 1))
+            missing=$((missing + 1))
         elif [ "$have" = "$want" ]; then
             printf '  %-25s %s\n' "$key" "$have"
         else
@@ -86,15 +90,19 @@ status_gnome_text_editor() {
             drift=$((drift + 1))
         fi
     done
-    if [ "$drift" -eq 0 ]; then
+    if [ "$drift" -eq 0 ] && [ "$missing" -eq 0 ]; then
         log_ok "GNOME Text Editor matches baseline (0 drift)"
+    elif [ "$drift" -eq 0 ]; then
+        log_warn "${missing} item(s) unavailable"
+    elif [ "$missing" -gt 0 ]; then
+        log_warn "${drift} item(s) differ from baseline, ${missing} unavailable"
     else
         log_warn "${drift} item(s) differ from baseline"
     fi
 }
 
 check_gnome_text_editor() {
-    local spec schema key want have drift=0
+    local spec schema key want have drift=0 checked=0
     for spec in "${SETTINGS[@]}"; do
         IFS='|' read -r schema key want <<< "$spec"
         have="$(gnorm "$(gget "$schema" "$key")")"
@@ -102,11 +110,16 @@ check_gnome_text_editor() {
             log_warn "unavailable: ${key} (schema or key not present), skipping"
             continue
         fi
+        checked=$((checked + 1))
         if [ "$have" != "$want" ]; then
             log_err "drift: ${key} = '${have}' (want '${want}')"
             drift=$((drift + 1))
         fi
     done
+    if [ "$checked" -eq 0 ]; then
+        log_warn "nothing verified (schema or app unavailable)"
+        return 0
+    fi
     return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
 }
 
