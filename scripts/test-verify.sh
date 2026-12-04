@@ -260,12 +260,17 @@ stub cfgok gsettings 'case "$3" in
   enable) echo "false" ;;
   remember-recent-files) echo "false" ;;
   idle-delay) echo "uint32 300" ;;
+  panel-corner-size) echo "12" ;;
+  multi-monitor) echo "true" ;;
+  dock-fixed) echo "false" ;;
+  autohide) echo "true" ;;
+  intellihide) echo "false" ;;
   *) echo "(unset)" ;;
 esac'
 
 # fixture HOME/config
 CFGOK_HOME="$WORK/home-cfgok"
-mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel"
+mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel" "$CFGOK_HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
 cat > "$CFGOK_HOME/.config/plasmashellrc" <<'RC'
 [PlasmaViews][Panel 10]
 alignment=132
@@ -307,6 +312,17 @@ has "PASS  dock lengthMode = fit (live)" \
   "verify reports PASS for dock lengthMode fit from live probe"
 has "PASS  netspeed widget configured (mode=dual labels=false)" \
   "verify reports PASS for compact netspeed config"
+
+has "PASS  gnome dock: multi-monitor = true" \
+  "gnome dock multi-monitor reports PASS"
+has "PASS  gnome dock: dock fixed = false" \
+  "gnome dock fixed reports PASS"
+has "PASS  gnome dock: dock autohide on" \
+  "gnome dock autohide reports PASS"
+has "PASS  gnome dock: dock intellihide off" \
+  "gnome dock intellihide reports PASS"
+has "PASS  gnome topbar: panel corner size = 12" \
+  "gnome topbar corner size reports PASS"
 
 has "PASS  gnome: screen lock enabled" \
   "gnome: screen lock enabled reports PASS"
