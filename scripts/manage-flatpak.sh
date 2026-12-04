@@ -11,6 +11,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=lib/flatpak.sh
+source "$ROOT/scripts/lib/flatpak.sh"
 APPLIED="$ROOT/config/applied-flatpak-permissions.conf"
 DRY_RUN="${DRY_RUN:-0}"
 
@@ -111,22 +113,20 @@ check_flatpak() {
         return 0
     fi
 
-    local app key want live drifted=0
+    local app key want info installed drifted=0
+    installed="$(flatpak list --app --columns=application 2>/dev/null || true)"
     for app in $(app_sections); do
         # Check if app is installed
-        if ! flatpak list --app --columns=application 2>/dev/null | grep -qx "$app"; then
+        if ! printf '%s\n' "$installed" | grep -qx -- "$app"; then
             echo -e "${YELLOW}note:${NC} $app not installed, skipping check"
             continue
         fi
+        info="$(fp_info "$app")"
         for key in $(section_keys "$app"); do
             want="$(section_value "$app" "$key")"
             [ -z "$want" ] && continue
-            live="$(flatpak info --show-permissions "$app" 2>/dev/null | tr ',' '\n' | grep "^${key}=" | head -1 | cut -d= -f2- || true)"
-            if [ -z "$live" ]; then
-                echo -e "${RED}drift${NC}: $app $key not set (applied: $want)"
-                drifted=1
-            elif [ "$live" != "$want" ]; then
-                echo -e "${RED}drift${NC}: $app $key=$live (applied: $want)"
+            if ! fp_permission_present "$info" "$key" "$want"; then
+                echo -e "${RED}drift${NC}: $app $key not satisfied (applied: $want; live: $(fp_permission_actual "$info" "$key"))"
                 drifted=1
             fi
         done

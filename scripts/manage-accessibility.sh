@@ -21,13 +21,15 @@ NC='\033[0m'
 # --- Helpers -----------------------------------------------------------------
 
 # section_value <section> <key>: return the value of <key> under [section]
-# from config/applied-accessibility.conf.
+# from config/applied-accessibility.conf. <key> is the full identity used in
+# the config: "schema|key" for GNOME and "file|group|key" for Plasma. Matching
+# only the final key would never find these lines.
 section_value() {
     local section="$1" key="$2"
     awk -v sec="[$section]" -v k="$key" '
         $0 == sec { insec=1; next }
         /^\[/     { insec=0 }
-        insec && $0 ~ "^" k "=" { sub("^" k "=", ""); print; exit }
+        insec && index($0, k "=") == 1 { print substr($0, length(k) + 2); exit }
     ' "$APPLIED" 2>/dev/null
 }
 
@@ -49,7 +51,7 @@ have_tool() { command -v "$1" >/dev/null 2>&1; }
 
 # GNOME settings: schema|key pairs managed by this script
 GNOME_SETTINGS="
-org.gnome.desktop.interface|high-contrast
+org.gnome.desktop.a11y.interface|high-contrast
 org.gnome.desktop.interface|text-scaling-factor
 org.gnome.desktop.a11y.applications|screen-reader-enabled
 "
@@ -69,7 +71,7 @@ gnome_apply() {
     local schema key want
     while IFS='|' read -r schema key; do
         [ -z "$schema" ] && continue
-        want="$(section_value GNOME "$key")"
+        want="$(section_value GNOME "$schema|$key")"
         [ -z "$want" ] && continue
         if [ "$DRY_RUN" = 1 ]; then
             echo "would set gsettings $schema $key = $want"
@@ -87,7 +89,7 @@ gnome_check() {
         raw="$(gsettings get "$schema" "$key" 2>/dev/null || true)"
         live="$(printf '%s' "$raw" | gnorm)"
         [ -z "$live" ] && live="(unavailable)"
-        want="$(section_value GNOME "$key")"
+        want="$(section_value GNOME "$schema|$key")"
         [ -z "$want" ] && continue
         if [ "$live" = "(unavailable)" ]; then
             echo -e "${YELLOW}note:${NC} $schema $key unavailable, skipping check"
@@ -122,7 +124,7 @@ plasma_apply() {
     local file group key want
     while IFS='|' read -r file group key; do
         [ -z "$file" ] && continue
-        want="$(section_value Plasma "$key")"
+        want="$(section_value Plasma "$file|$group|$key")"
         [ -z "$want" ] && continue
         if [ "$DRY_RUN" = 1 ]; then
             echo "would set kwriteconfig6 $file $group $key = $want"
@@ -138,7 +140,7 @@ plasma_check() {
     while IFS='|' read -r file group key; do
         [ -z "$file" ] && continue
         live="$(kreadconfig6 --file "$file" --group "$group" --key "$key" 2>/dev/null || echo "(unavailable)")"
-        want="$(section_value Plasma "$key")"
+        want="$(section_value Plasma "$file|$group|$key")"
         [ -z "$want" ] && continue
         if [ "$live" = "(unavailable)" ]; then
             echo -e "${YELLOW}note:${NC} $file $group $key unavailable, skipping check"

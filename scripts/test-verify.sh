@@ -19,6 +19,77 @@ no(){ printf 'FAIL %s\n       %s\n' "$1" "$2"; fails=$((fails + 1)); }
 set_new(){ mkdir -p "$WORK/$1"; }
 stub(){ printf '#!/bin/sh\n%s\n' "$3" > "$WORK/$1/$2"; chmod +x "$WORK/$1/$2"; }
 
+# flatpak stub: realistic `info --show-permissions` output for the apps in
+# config/applied-flatpak-permissions.conf. verify.sh must match the CLI names
+# (filesystem, device, talk-name, env) against the info format's plural list
+# keys and INI sections, not compare them as strings.
+stub_flatpak(){
+  cat > "$WORK/$1/flatpak" <<'FP'
+#!/bin/sh
+case "$1" in
+  list)
+    if [ "$2" = "--app" ] && [ "$3" = "--columns=application" ]; then
+      cat <<'APPS'
+org.gnome.TextEditor
+org.mozilla.firefox
+org.gnome.Calculator
+com.github.tchx84.Flatseal
+APPS
+    fi
+    ;;
+  info)
+    app=""
+    shift
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --show-permissions) shift; app="$1" ;;
+        *) shift ;;
+      esac
+    done
+    case "$app" in
+      org.gnome.TextEditor)
+        cat <<'TXT'
+[Context]
+shared=ipc;
+devices=camera;dri;
+filesystems=/home:ro;~/.config/gtk-3.0;
+
+[Session Bus Policy]
+org.freedesktop.Notifications=talk
+
+[Environment]
+GTK_THEME=Orchis-Dark
+TXT
+        ;;
+      org.mozilla.firefox)
+        cat <<'TXT'
+[Context]
+shared=network;ipc;
+devices=audio;dri;
+filesystems=/home:ro;
+TXT
+        ;;
+      org.gnome.Calculator)
+        cat <<'TXT'
+[Context]
+devices=audio;dri;
+TXT
+        ;;
+      com.github.tchx84.Flatseal)
+        cat <<'TXT'
+[Context]
+devices=all;dri;
+filesystems=/home;
+TXT
+        ;;
+    esac
+    ;;
+esac
+exit 0
+FP
+  chmod +x "$WORK/$1/flatpak"
+}
+
 # Run verify.sh once under a stub set and keep the whole output. Once per set, not
 # once per assertion: a run costs ~20s even with the log tools stubbed
 # (plasmashell --version, the panel probe, one desktop-file lookup per pinned
@@ -129,6 +200,7 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
     *) stub cfgok "$cmd" 'exit 0' ;;
   esac
 done
+stub_flatpak cfgok
 # kreadconfig6 stub: read simple key from ini-like plasmashellrc or other files
 cat > "$WORK/cfgok/kreadconfig6" <<'KRC'
 #!/usr/bin/env bash
@@ -180,6 +252,7 @@ chmod +x "$WORK/cfgok/gdbus"
 # gsettings stub: return baseline values for the GNOME hardening keys so the
 # verify.sh GNOME section reports PASS (not SKIP) in this fixture run.
 stub cfgok gsettings 'case "$3" in
+  high-contrast) echo "false" ;;
   lock-enabled) echo "true" ;;
   lock-delay) echo "uint32 0" ;;
   idle-activation-enabled) echo "true" ;;
@@ -251,6 +324,10 @@ has "PASS  gnome: screen lock on idle" \
   "gnome: screen lock on idle reports PASS"
 has "PASS  gnome: session idle delay = 300s" \
   "gnome: session idle delay reports PASS (type-prefixed uint32 normalized)"
+has "PASS  accessibility: GNOME high-contrast" \
+  "verify checks high-contrast on the GNOME 51 a11y schema"
+has "PASS  Flatpak matches baseline" \
+  "flatpak baseline matches semantically (rw normalization, list membership)"
 
 # bad netspeed config case
 set_new cfgbad
@@ -263,6 +340,7 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
     *) stub cfgbad "$cmd" 'exit 0' ;;
   esac
 done
+stub_flatpak cfgbad
 cp "$WORK/cfgok/kreadconfig6" "$WORK/cfgbad/kreadconfig6"
 cp "$WORK/cfgok/gdbus" "$WORK/cfgbad/gdbus"
 CFGBAD_HOME="$WORK/home-cfgbad"
@@ -292,11 +370,13 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
     *) stub cfgdrift "$cmd" 'exit 0' ;;
   esac
 done
+stub_flatpak cfgdrift
 cp "$WORK/cfgok/kreadconfig6" "$WORK/cfgdrift/kreadconfig6"
 cp "$WORK/cfgok/gdbus" "$WORK/cfgdrift/gdbus"
 # gsettings stub: lock-enabled is false (drifted from baseline true); the other
 # keys return baseline values so only screen-lock drift is asserted here.
 stub cfgdrift gsettings 'case "$3" in
+  high-contrast) echo "false" ;;
   lock-enabled) echo "false" ;;
   lock-delay) echo "uint32 0" ;;
   idle-activation-enabled) echo "true" ;;
@@ -328,11 +408,13 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
     *) stub appskip "$cmd" 'exit 0' ;;
   esac
 done
+stub_flatpak appskip
 cp "$WORK/cfgok/kreadconfig6" "$WORK/appskip/kreadconfig6"
 cp "$WORK/cfgok/gdbus" "$WORK/appskip/gdbus"
 # gsettings: GNOME hardening keys return baseline; app schemas are absent.
 stub appskip gsettings 'case "$2" in
   org.gnome.desktop.*) case "$3" in
+    high-contrast) echo "false" ;;
     lock-enabled) echo "true" ;;
     lock-delay) echo "uint32 0" ;;
     idle-activation-enabled) echo "true" ;;
@@ -349,6 +431,40 @@ has "SKIP  gnome apps: nautilus unavailable in this session" \
   "gnome app with no readable schema reports SKIP"
 lacks "PASS  gnome apps: nautilus" \
   "gnome app with no readable schema never reports PASS"
+
+# A GNOME version where high-contrast is absent (or was moved again) must
+# SKIP, not FAIL: absence of the key is not drift.
+set_new a11yskip
+stub a11yskip journalctl 'echo "systemd: Started Session 12 of user deon."'
+stub a11yskip fc-cache 'exit 0'
+for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme plasma-apply-desktoptheme plasma-apply-lookandfeel plasma-apply-wallpaperimage kwriteconfig6 uuidgen flock cmp timeout sddm-greeter-qt6; do
+  case "$cmd" in
+    plasmashell) stub a11yskip "$cmd" 'if [ "$1" = "--version" ]; then echo "plasmashell 6.3.4"; fi; exit 0' ;;
+    systemctl) stub a11yskip "$cmd" 'if [ "$1" = "--user" ] && [ "$2" = "is-active" ]; then echo "active"; fi; exit 0' ;;
+    *) stub a11yskip "$cmd" 'exit 0' ;;
+  esac
+done
+stub_flatpak a11yskip
+cp "$WORK/cfgok/kreadconfig6" "$WORK/a11yskip/kreadconfig6"
+cp "$WORK/cfgok/gdbus" "$WORK/a11yskip/gdbus"
+stub a11yskip gsettings 'case "$2|$3" in
+  "org.gnome.desktop.a11y.interface|high-contrast") exit 1 ;;
+esac
+case "$3" in
+  lock-enabled) echo "true" ;;
+  lock-delay) echo "uint32 0" ;;
+  idle-activation-enabled) echo "true" ;;
+  disable-lock-screen) echo "false" ;;
+  enable) echo "false" ;;
+  remember-recent-files) echo "false" ;;
+  idle-delay) echo "uint32 300" ;;
+  *) echo "(unset)" ;;
+esac'
+OUT="$(PATH="$WORK/a11yskip:$PATH" HOME="$CFGOK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "SKIP  accessibility: some GNOME schemas unavailable" \
+  "an unavailable high-contrast key reports SKIP, not FAIL"
+lacks "FAIL  accessibility: GNOME high-contrast" \
+  "an unavailable high-contrast key is never reported as drift"
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then

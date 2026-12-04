@@ -3,6 +3,8 @@
 # Checks the applied result: file-level config + live plasmashell probing.
 set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+# shellcheck source=scripts/lib/flatpak.sh
+source "$ROOT/scripts/lib/flatpak.sh"
 CFG="$HOME/.config"
 FAILED=0
 # --no-health skips the session-health block (journal scan, forced fontconfig
@@ -29,6 +31,17 @@ CHKR(){ if [ "$4" -ge "$2" ] 2>/dev/null && [ "$4" -le "$3" ] 2>/dev/null; then 
 # already follows: absence of data is never a clean verdict.
 UNVERIFIED(){ echo "UNVERIFIED  $1  -- $2"; FAILED=$((FAILED+1)); }
 q(){ kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null || echo "(unset)"; }
+# gget <schema> <key>: print a gsettings value, or "(unavailable)" when the
+# schema/key cannot be read. Piping `gsettings get` straight into sed masks a
+# failed read (sed exits 0), leaving an empty string that looks like drift.
+gget(){
+  local value
+  if value="$(gsettings get "$1" "$2" 2>/dev/null)"; then
+    printf '%s\n' "$value" | tr -d "'"
+  else
+    printf '%s\n' "(unavailable)"
+  fi
+}
 SKIP(){ echo "SKIP  $1"; }
 # Optional-widget checks: a widget the user turned off in scripts/topbar-config
 # is not a failure, so those checks are SKIPped rather than FAILed. Keeping the
@@ -733,9 +746,9 @@ echo "--- accessibility: high contrast, text scaling, screen reader ---"
 # gsettings (GNOME) and kwriteconfig6 (Plasma). Each check SKIPs gracefully
 # when its tool/schema is unavailable.
 if command -v gsettings >/dev/null 2>&1; then
-  GHC="$(gsettings get org.gnome.desktop.interface high-contrast 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
-  GTS="$(gsettings get org.gnome.desktop.interface text-scaling-factor 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
-  GRE="$(gsettings get org.gnome.desktop.a11y.applications screen-reader-enabled 2>/dev/null | sed -e "s/^'//" -e "s/'$//" || echo "(unavailable)")"
+  GHC="$(gget org.gnome.desktop.a11y.interface high-contrast)"
+  GTS="$(gget org.gnome.desktop.interface text-scaling-factor)"
+  GRE="$(gget org.gnome.desktop.a11y.applications screen-reader-enabled)"
   if [ "$GHC" = "(unavailable)" ] || [ "$GTS" = "(unavailable)" ] || [ "$GRE" = "(unavailable)" ]; then
     echo "SKIP  accessibility: some GNOME schemas unavailable"
   else
@@ -767,12 +780,14 @@ if command -v flatpak >/dev/null 2>&1; then
   FP_CONF="$ROOT/config/applied-flatpak-permissions.conf"
   if [ -f "$FP_CONF" ]; then
     fp_drifted=0
+    fp_installed="$(flatpak list --app --columns=application 2>/dev/null || true)"
     for fp_app in $(awk '/^\[/ { gsub(/[\[\]]/, ""); print }' "$FP_CONF" 2>/dev/null); do
       # Skip apps not installed
-      if ! flatpak list --app --columns=application 2>/dev/null | grep -qx "$fp_app"; then
+      if ! printf '%s\n' "$fp_installed" | grep -qx -- "$fp_app"; then
         SKIP "flatpak: $fp_app not installed"
         continue
       fi
+      fp_info_out="$(fp_info "$fp_app")"
       for fp_key in $(awk -v sec="[$fp_app]" '
           $0 == sec { insec=1; next }
           /^\[/     { insec=0 }
@@ -783,12 +798,9 @@ if command -v flatpak >/dev/null 2>&1; then
             /^\[/     { insec=0 }
             insec && $0 ~ k { sub(k, ""); print; exit }
           ' "$FP_CONF" 2>/dev/null)"
-        fp_live="$(flatpak info --show-permissions "$fp_app" 2>/dev/null | tr ',' '\n' | grep "^${fp_key}=" | head -1 | cut -d= -f2- || true)"
-        if [ -z "$fp_live" ]; then
-          CHK "flatpak: $fp_app $fp_key" "$fp_want" "(unset)"
-          fp_drifted=1
-        elif [ "$fp_live" != "$fp_want" ]; then
-          CHK "flatpak: $fp_app $fp_key" "$fp_want" "$fp_live"
+        [ -z "$fp_want" ] && continue
+        if ! fp_permission_present "$fp_info_out" "$fp_key" "$fp_want"; then
+          CHK "flatpak: $fp_app $fp_key" "$fp_want" "$(fp_permission_actual "$fp_info_out" "$fp_key")"
           fp_drifted=1
         fi
       done
