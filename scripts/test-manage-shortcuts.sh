@@ -56,6 +56,7 @@ Window One Desktop to the Left=Meta+Ctrl+Shift+Left,Meta+Ctrl+Shift+Left,Window 
 Window One Desktop to the Right=Meta+Ctrl+Shift+Right,Meta+Ctrl+Shift+Right,Window One Desktop to the Right
 Walk Through Windows=Alt+Tab	Meta+Tab,Alt+Tab,Walk Through Windows
 Walk Through Windows (Reverse)=Alt+Shift+Tab	Meta+Shift+Tab,Alt+Shift+Tab,Walk Through Windows (Reverse)
+Kill Window=none,Meta+Ctrl+Esc,Kill Window
 
 [plasmashell]
 activate application launcher=Meta	Alt+F1,Alt+F1,Activate Application Launcher
@@ -84,8 +85,9 @@ case "$OUT" in *"--yes"*) ok "apply mentions --yes" ;; *) no "apply msg: $OUT" ;
 echo "=== test-manage-shortcuts: apply --yes ==="
 : > "$WORK/.kwrite.log"
 OUT="$(run apply --yes 2>&1)"
-case "$OUT" in *"Applied 11 shortcut"*) ok "apply reports count" ;; *) no "apply: $OUT" ;; esac
+case "$OUT" in *"Applied 12 shortcut"*) ok "apply reports count" ;; *) no "apply: $OUT" ;; esac
 if grep -q 'kwin.*Overview' "$WORK/.kwrite.log"; then ok "kwrite logged"; else no "no kwrite log"; fi
+if grep -q 'kwin.*Kill Window' "$WORK/.kwrite.log"; then ok "kill window disable written"; else no "kill window disable not written"; fi
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then echo "test-manage-shortcuts: ALL PASS"; exit 0; fi

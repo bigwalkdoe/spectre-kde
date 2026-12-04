@@ -167,6 +167,9 @@ Most components can be managed independently via `scripts/manage-*.sh`:
 > [!TIP]
 > Many managers modify config files used by `apply.sh` / `quick-update.sh`. After changes, re-run the appropriate apply command to see results in a live Plasma session. `./menu.sh` provides integrated dock/top-bar/profile workflows (including netspeed mode/labels and dock view enforcement).
 
+> [!NOTE]
+> `Kill Window` is declared as `none` in `scripts/shortcuts-declared.conf`. Its interactive selection uses the `pirate` cursor, which Bibata maps to `X_cursor` (a large X/plus); clicking the lock screen in that mode kills `kscreenlocker_greet` and locks the user out. Run `./scripts/manage-shortcuts.sh apply --yes` to enforce the disabled binding on a fresh login.
+
 ## Safety & reversibility
 
 - **Timestamped backups:** apply/update flows create backups so changes can be rolled back
