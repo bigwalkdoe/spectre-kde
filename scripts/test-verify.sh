@@ -269,11 +269,11 @@ mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel"
 cat > "$CFGOK_HOME/.config/plasmashellrc" <<'RC'
 [PlasmaViews][Panel 10]
 alignment=132
-panelVisibility=2
+panelVisibility=1
 
 [PlasmaViews][Panel 20]
 alignment=132
-panelVisibility=2
+panelVisibility=1
 
 [PlasmaViews][Panel 20][Defaults]
 minLength=-1

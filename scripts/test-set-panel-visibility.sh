@@ -145,6 +145,16 @@ OUT="$(run_spv "('panelIds=5|layout complete',)" 3 2>&1)"; RC=$?
 case "$OUT" in *"Panel 5: panelVisibility=3"*) ok "writes requested visibility mode" ;; *) no "mode not applied: $OUT" ;; esac
 [ "$RC" -eq 0 ] && ok "explicit mode exits 0" || no "explicit mode exit $RC"
 
+echo "=== test-set-panel-visibility: autohide mode ==="
+cat > "$WORK/.config/plasmashellrc" <<'RC'
+[PlasmaViews][Panel 6]
+panelVisibility=0
+RC
+: > "$WORK/.kwrite.log"
+OUT="$(run_spv "('panelIds=6|layout complete',)" 1 2>&1)"; RC=$?
+case "$OUT" in *"Panel 6: panelVisibility=1"*"autohide"*) ok "writes autohide and reads it back" ;; *) no "autohide readback missing: $OUT" ;; esac
+[ "$RC" -eq 0 ] && ok "autohide exits 0" || no "autohide exit $RC"
+
 echo "=== test-set-panel-visibility: fails when no panel ids available ==="
 rm -f "$WORK/.config/plasmashellrc"
 OUT="$(run_spv "('layout complete',)" 2>&1)"; RC=$?

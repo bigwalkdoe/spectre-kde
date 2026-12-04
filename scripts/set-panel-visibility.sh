@@ -66,7 +66,11 @@ while :; do
     got="$(kreadconfig6 --file plasmashellrc --group PlasmaViews --group "Panel $pid" \
             --key panelVisibility 2>/dev/null || true)"
     if [ "$got" = "$VIS" ]; then
-      echo "  Panel $pid: panelVisibility=$got (dodge windows)"
+      case "$VIS" in
+        1) echo "  Panel $pid: panelVisibility=$got (autohide)" ;;
+        2) echo "  Panel $pid: panelVisibility=$got (dodge windows)" ;;
+        *) echo "  Panel $pid: panelVisibility=$got" ;;
+      esac
     else
       echo "  Panel $pid: read back '$got' (expected $VIS) - retrying"
       ok=0

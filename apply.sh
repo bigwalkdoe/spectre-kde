@@ -69,9 +69,9 @@ if [ "$DRYRUN" -eq 1 ]; then
   exit 0
 fi
 # Plasma panel visibility enum ([PlasmaViews][Panel N] panelVisibility):
-# 0=NormalPanel 1=AutoHide 2=DodgeWindows 3=WindowsGoBelow. 2 = macOS-style
-# (hidden until the mouse reaches the screen edge; fullscreen dodges the bar).
-PANEL_VISIBILITY="${PANEL_VISIBILITY:-2}"
+# 0=NormalPanel 1=AutoHide 2=DodgeWindows 3=WindowsGoBelow. 1 = hover/overlap
+# autohide: the dock reveals when the pointer reaches the screen edge/overlap.
+PANEL_VISIBILITY="${PANEL_VISIBILITY:-1}"
 SPLASH="${SPLASH:-AppleSplash}"
 SDDM_THEME="${SDDM_THEME:-breeze}"
 WALLPAPER="$HOME/.local/share/wallpapers/kde-setup-02/wavy_lines_v02_5120x2880.png"
