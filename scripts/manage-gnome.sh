@@ -472,9 +472,12 @@ apply_dock_pins() {
 }
 
 apply_lock_shortcut() {
-    # GNOME 51's org.gnome.ScreenSaver service is not activatable, so gsd-media-keys
-    # cannot lock the screen via the 'screensaver' media key. Disable that broken
-    # binding and install a custom shortcut that runs loginctl lock-session instead.
+    # GNOME 51's screen lock (org.gnome.Shell.ScreenShield) is only created when
+    # LoginManager.canLock() returns true, which requires org.gnome.DisplayManager
+    # on the system bus. SDDM does not provide that service, so the native lock
+    # is unavailable under SDDM. Switching to GDM (gdm.service) restores it.
+    # As a belt-and-suspenders fallback, bind Super+L to loginctl lock-session,
+    # which works once GDM is the display manager.
     if [ "$DRY_RUN" = 1 ]; then
         echo "would bind Super+L to 'loginctl lock-session' (custom GNOME shortcut)"
         return 0
@@ -485,7 +488,7 @@ apply_lock_shortcut() {
     gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" name "Lock Screen" 2>/dev/null || true
     gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" binding "<Super>l" 2>/dev/null || true
     gsettings set "org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:$path" command "loginctl lock-session" 2>/dev/null || true
-    log_ok "Super+L bound to loginctl lock-session"
+    log_ok "Super+L bound to loginctl lock-session (requires GDM as display manager)"
 }
 
 check_lock_shortcut() {

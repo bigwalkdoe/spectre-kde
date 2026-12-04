@@ -1206,6 +1206,23 @@ else
   GN_CHK "logout enabled" org.gnome.desktop.lockdown disable-log-out false
   GN_CHK "printing disabled" org.gnome.desktop.lockdown disable-printing true
   GN_CHK "password show disabled" org.gnome.desktop.lockdown disable-show-password true
+
+  # GNOME's native screen lock (org.gnome.Shell.ScreenShield) is only created when
+  # LoginManager.canLock() returns true, which requires org.gnome.DisplayManager on
+  # the system bus. SDDM does not provide that service; GDM does. Without GDM,
+  # Super+L (loginctl lock-session) has no lock handler and the screen never locks.
+  DM_SERVICE="${SPECTRE_DM_SERVICE:-/etc/systemd/system/display-manager.service}"
+  if [ -L "$DM_SERVICE" ]; then
+    _dm="$(basename "$(readlink "$DM_SERVICE")")"
+    if [ "$_dm" = "gdm.service" ]; then
+      echo "PASS  gnome: display manager is GDM (screen lock available)"
+    else
+      echo "FAIL  gnome: display manager is '$_dm' (want 'gdm.service' for screen lock)"
+      FAILED=$((FAILED + 1))
+    fi
+  else
+    SKIP "gnome: display manager (no display-manager.service symlink)"
+  fi
 fi
 
 echo "--- gnome apps: nautilus, terminal, text editor, software ---"

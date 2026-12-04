@@ -219,6 +219,9 @@ for cmd in plasmashell systemctl busctl kscreen-doctor plasma-apply-colorscheme 
   esac
 done
 stub_flatpak cfgok
+# Fake display-manager symlink pointing to gdm.service for the GDM lock check.
+mkdir -p "$WORK/cfgok/etc/systemd/system"
+ln -sf /usr/lib/systemd/system/gdm.service "$WORK/cfgok/etc/systemd/system/display-manager.service"
 # kreadconfig6 stub: read simple key from ini-like plasmashellrc or other files
 cat > "$WORK/cfgok/kreadconfig6" <<'KRC'
 #!/usr/bin/env bash
@@ -325,7 +328,7 @@ RC
 mkdir -p "$WORK/repo-cfgok/scripts"
 # minimal root files/dirs referenced by verify paths when run from ROOT? we'll run with real ROOT but HOME overridden
 # run verify in fixture context (many other checks may fail, but our target lines should appear)
-OUT="$(PATH="$WORK/cfgok:$PATH" HOME="$CFGOK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+OUT="$(PATH="$WORK/cfgok:$PATH" HOME="$CFGOK_HOME" SPECTRE_DM_SERVICE="$WORK/cfgok/etc/systemd/system/display-manager.service" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
 has "PASS  dock lengthMode = fit (live)" \
   "verify reports PASS for dock lengthMode fit from live probe"
 has "PASS  netspeed widget configured (mode=dual labels=false)" \
@@ -358,6 +361,8 @@ has "PASS  gnome: screen lock on idle" \
   "gnome: screen lock on idle reports PASS"
 has "PASS  gnome: session idle delay = 300s" \
   "gnome: session idle delay reports PASS (type-prefixed uint32 normalized)"
+has "PASS  gnome: display manager is GDM" \
+  "gnome: display manager GDM reports PASS (screen lock available)"
 has "PASS  accessibility: GNOME high-contrast" \
   "verify checks high-contrast on the GNOME 51 a11y schema"
 has "PASS  Flatpak matches baseline" \
@@ -429,6 +434,13 @@ has "FAIL  gnome: screen lock enabled  (expected 'true', got 'false')" \
   "gnome: drifted screen lock reports FAIL"
 has "FAIL  gnome apps: nautilus drifted from baseline" \
   "gnome app drift reports FAIL"
+
+# SDDM display manager must FAIL the GDM lock check.
+mkdir -p "$WORK/cfgdrift/etc/systemd/system"
+ln -sf /usr/lib/systemd/system/sddm.service "$WORK/cfgdrift/etc/systemd/system/display-manager.service"
+OUT="$(PATH="$WORK/cfgdrift:$PATH" HOME="$CFGDRIFT_HOME" SPECTRE_DM_SERVICE="$WORK/cfgdrift/etc/systemd/system/display-manager.service" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "FAIL  gnome: display manager is 'sddm.service'" \
+  "gnome: SDDM display manager reports FAIL (screen lock unavailable)"
 
 # Unavailable apps must SKIP, not PASS: the manager exits 0 after verifying
 # nothing, so verify.sh has to read the "nothing verified" marker.
