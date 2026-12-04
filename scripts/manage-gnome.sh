@@ -54,6 +54,7 @@ BASELINE=(
 "org.gnome.desktop.interface|enable-hot-corners|false"
 "org.gnome.desktop.wm.preferences|button-layout|icon:minimize,maximize,close"
 "org.gnome.shell.extensions.user-theme|name|Orchis-Dark"
+"org.gnome.shell.extensions.just-perfection|panel-corner-size|12"
 
 # --- Security hardening -------------------------------------------------------
 # Screen lock (enabled + zero delay + idle activation), remote desktop off,
@@ -253,7 +254,7 @@ check_dock() {
     [ -d "$DASH_TO_DOCK_SCHEMA_DIR" ] || return 0
     local drift=0
     local have want schema key
-    for spec in "multi-monitor|true" "dock-fixed|true" "autohide|false" "intellihide|false"; do
+    for spec in "multi-monitor|true" "dock-fixed|false" "autohide|true" "intellihide|false"; do
         key="${spec%%|*}"; want="${spec#*|}"
         have="$(GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings get org.gnome.shell.extensions.dash-to-dock "$key" 2>/dev/null || true)"
         case "$have" in
@@ -427,17 +428,17 @@ apply_dock() {
         return 0
     fi
     if [ "$DRY_RUN" = 1 ]; then
-        echo "would enable dash-to-dock fixed dock + multi-monitor"
+        echo "would enable dash-to-dock hover autohide + multi-monitor"
         return 0
     fi
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide false 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock autohide true 2>/dev/null || true
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock intellihide false 2>/dev/null || true
-    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed true 2>/dev/null || true
+    GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock dock-fixed false 2>/dev/null || true
     # Multi-monitor: show the dock (and therefore running/unpinned apps) on
     # every monitor instead of only the primary, so the taskbar is available
     # on each screen rather than split across monitors.
     GSETTINGS_SCHEMA_DIR="$DASH_TO_DOCK_SCHEMA_DIR" gsettings set org.gnome.shell.extensions.dash-to-dock multi-monitor true 2>/dev/null || true
-    log_ok "dash-to-dock: fixed dock + autohide off + multi-monitor enabled"
+    log_ok "dash-to-dock: hover autohide + multi-monitor enabled"
 }
 
 apply_dock_pins() {

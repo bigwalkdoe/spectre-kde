@@ -130,9 +130,10 @@ done
 
 echo "=== test-manage-gnome: dock multimonitor ==="
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && ok "dock multi-monitor = true" || no "dock multi-monitor not written"
-grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=true' "$DB" && ok "dock dock-fixed = true" || no "dock dock-fixed not written"
-grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=false' "$DB" && ok "dock autohide = false" || no "dock autohide not written"
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=false' "$DB" && ok "dock dock-fixed = false" || no "dock dock-fixed not written"
+grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=true' "$DB" && ok "dock autohide = true" || no "dock autohide not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|intellihide=false' "$DB" && ok "dock intellihide = false" || no "dock intellihide not written"
+grep -qx 'org.gnome.shell.extensions.just-perfection|panel-corner-size=12' "$DB" && ok "topbar corner size = 12" || no "topbar corner size not written"
 
 echo "=== test-manage-gnome: dock pins ==="
 # Apply syncs dock-launchers.list to GNOME favorites.
@@ -199,16 +200,20 @@ sed -i 's/^org.gnome.shell.extensions.dash-to-dock|multi-monitor=.*/org.gnome.sh
 if run check >/dev/null 2>&1; then ok "check passes after dock multimonitor restore"; else no "check failing after dock multimonitor restore"; fi
 
 echo "=== test-manage-gnome: check detects dock-fixed drift ==="
-sed -i 's/^org.gnome.shell.extensions.dash-to-dock|dock-fixed=.*/org.gnome.shell.extensions.dash-to-dock|dock-fixed=false/' "$DB"
-if run check >/dev/null 2>&1; then no "check passed despite dock-fixed drift"; else ok "check catches dock-fixed drift"; fi
 sed -i 's/^org.gnome.shell.extensions.dash-to-dock|dock-fixed=.*/org.gnome.shell.extensions.dash-to-dock|dock-fixed=true/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite dock-fixed drift"; else ok "check catches dock-fixed drift"; fi
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|dock-fixed=.*/org.gnome.shell.extensions.dash-to-dock|dock-fixed=false/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after dock-fixed restore"; else no "check failing after dock-fixed restore"; fi
 
 echo "=== test-manage-gnome: check detects dock autohide/intellihide drift ==="
-sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=true/' "$DB"
-if run check >/dev/null 2>&1; then no "check passed despite autohide drift"; else ok "check catches autohide drift"; fi
 sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=false/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite autohide drift"; else ok "check catches autohide drift"; fi
+sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=true/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after autohide restore"; else no "check failing after autohide restore"; fi
+sed -i 's/^org.gnome.shell.extensions.just-perfection|panel-corner-size=.*/org.gnome.shell.extensions.just-perfection|panel-corner-size=0/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite corner drift"; else ok "check catches corner drift"; fi
+sed -i 's/^org.gnome.shell.extensions.just-perfection|panel-corner-size=.*/org.gnome.shell.extensions.just-perfection|panel-corner-size=12/' "$DB"
+if run check >/dev/null 2>&1; then ok "check passes after corner restore"; else no "check failing after corner restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"
