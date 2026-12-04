@@ -163,57 +163,59 @@ find_icon() {
 # placing the panel flush at the screen top so the top corners are clipped and
 # appear sharp (the bottom corners render rounded). panel-corner-size is a dead
 # setting in Just Perfection 51.1 (in the schema but never read). The reliable
-# fix is a CSS override on the loaded user theme that pushes the panel down a
-# few px so the top corners render. Idempotent via a marker comment.
-PANEL_CORNER_MARKER="spectre-desktop: panel top-gap"
-PANEL_CORNER_CSS='
-/* spectre-desktop: panel top-gap — Just Perfection sets panelBox position to
-   (0,0), clipping the top corners. Push the panel down so they render. */
-#panel { transform: translateY(3px) !important; }'
+# fix is to patch API.js so the TOP case offsets y by 3px. Idempotent via a
+# marker comment. Needs root (system extension file).
+PANEL_GAP_MARKER="spectre-desktop: top-gap"
+PANEL_GAP_SED='s/panelBox.set_position(topX, topY);/panelBox.set_position(topX, topY + 3); \/\/ spectre-desktop: top-gap/'
+
+# Find the Just Perfection API.js (user install preferred, then system).
+find_jp_api() {
+    local f
+    for f in "$HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js" \
+             /usr/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js; do
+        [ -f "$f" ] && { printf '%s\n' "$f"; return 0; }
+    done
+    return 1
+}
 
 patch_panel_corners() {
-    local theme css found=0
+    local api
+    api="$(find_jp_api || true)"
+    if [ -z "$api" ]; then
+        log_warn "Just Perfection API.js not found; cannot patch panel corners"
+        return 0
+    fi
     if [ "$DRY_RUN" = 1 ]; then
-        echo "would ensure panel top-gap CSS in Orchis-Dark user themes"
+        echo "would ensure panel top-gap patch in $api"
         return 0
     fi
-    # Patch every existing Orchis-Dark copy: user-theme loads from ~/.themes,
-    # but find_theme may also resolve ~/.local/share/themes. Patching all
-    # copies keeps the loaded theme and the mirror in sync.
-    for theme in "$HOME/.themes/Orchis-Dark" \
-                 "$HOME/.local/share/themes/Orchis-Dark"; do
-        css="$theme/gnome-shell/gnome-shell.css"
-        [ -f "$css" ] || continue
-        found=1
-        if grep -q "$PANEL_CORNER_MARKER" "$css" 2>/dev/null; then
-            continue
-        fi
-        printf '%s\n' "$PANEL_CORNER_CSS" >> "$css"
-        log_ok "patched panel top-gap CSS in $css"
-    done
-    if [ "$found" -eq 1 ]; then
+    if grep -q "$PANEL_GAP_MARKER" "$api" 2>/dev/null; then
+        log_ok "panel top-gap patch already present"
         return 0
     fi
-    log_warn "Orchis-Dark user theme not found; cannot patch panel corners"
+    if [ -w "$api" ]; then
+        sed -i "$PANEL_GAP_SED" "$api" && log_ok "patched panel top-gap in $api" \
+            || log_warn "could not patch $api"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo sed -i "$PANEL_GAP_SED" "$api" && log_ok "patched panel top-gap in $api (sudo)" \
+            || log_warn "could not patch $api (sudo)"
+    else
+        log_warn "$api not writable and sudo unavailable; cannot patch panel corners"
+    fi
 }
 
 check_panel_corners() {
-    local theme css found=0 missing=0
-    for theme in "$HOME/.themes/Orchis-Dark" \
-                 "$HOME/.local/share/themes/Orchis-Dark"; do
-        css="$theme/gnome-shell/gnome-shell.css"
-        [ -f "$css" ] || continue
-        found=1
-        if ! grep -q "$PANEL_CORNER_MARKER" "$css" 2>/dev/null; then
-            missing=1
-            log_err "panel top-gap CSS missing from $css"
-        fi
-    done
-    if [ "$found" -eq 0 ]; then
-        log_warn "Orchis-Dark user theme not found; skipping panel corner check"
+    local api
+    api="$(find_jp_api || true)"
+    if [ -z "$api" ]; then
+        log_warn "Just Perfection API.js not found; skipping panel corner check"
         return 0
     fi
-    [ "$missing" -eq 0 ]
+    if grep -q "$PANEL_GAP_MARKER" "$api" 2>/dev/null; then
+        return 0
+    fi
+    log_err "panel top-gap patch missing from $api"
+    return 1
 }
 
 # --- Commands ---------------------------------------------------------------

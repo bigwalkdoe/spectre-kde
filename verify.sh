@@ -1256,21 +1256,18 @@ fi
 echo "--- gnome topbar: rounded corners ---"
 # Just Perfection's panel-corner-size is a dead setting in 51.1 (in the schema
 # but never read). panelSetPosition(TOP) places the panel at (0,0), clipping the
-# top corners. The fix is a CSS top-gap override appended to the loaded user
-# theme by manage-gnome.sh. Check for the marker in the theme that user-theme
-# actually loads (~/.themes or ~/.local/share/themes).
-TOPBAR_MARKER="spectre-desktop: panel top-gap"
-TOPBAR_CSS=""
-for _t in "$HOME/.themes/Orchis-Dark/gnome-shell/gnome-shell.css" \
-          "$HOME/.local/share/themes/Orchis-Dark/gnome-shell/gnome-shell.css"; do
-  if [ -f "$_t" ]; then
-    if grep -q "$TOPBAR_MARKER" "$_t" 2>/dev/null; then TOPBAR_CSS="$_t"; break; fi
-  fi
+# top corners. The fix is a patch to API.js that offsets y by 3px (applied by
+# manage-gnome.sh). Check for the marker in the Just Perfection API.js.
+TOPBAR_MARKER="spectre-desktop: top-gap"
+TOPBAR_API=""
+for _a in /usr/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js \
+          "$HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js"; do
+  if [ -f "$_a" ] && grep -q "$TOPBAR_MARKER" "$_a" 2>/dev/null; then TOPBAR_API="$_a"; break; fi
 done
-if [ -n "$TOPBAR_CSS" ]; then
-  echo "PASS  gnome topbar: rounded corners (top-gap CSS present)"
+if [ -n "$TOPBAR_API" ]; then
+  echo "PASS  gnome topbar: rounded corners (top-gap patch present)"
 else
-  echo "FAIL  gnome topbar: rounded corners  (top-gap CSS missing from user theme)"
+  echo "FAIL  gnome topbar: rounded corners  (top-gap patch missing from Just Perfection API.js)"
   FAILED=$((FAILED + 1))
 fi
 
