@@ -51,8 +51,9 @@ STUB
 chmod +x "$WORK/bin/flatpak"
 
 # --- fake theme + cursor sources outside $HOME/.local/share (to exercise mirroring) ---
-mkdir -p "$WORK/.themes/Orchis-Dark/gtk-3.0"
+mkdir -p "$WORK/.themes/Orchis-Dark/gtk-3.0" "$WORK/.themes/Orchis-Dark/gnome-shell"
 : > "$WORK/.themes/Orchis-Dark/gtk-3.0/gtk.css"
+: > "$WORK/.themes/Orchis-Dark/gnome-shell/gnome-shell.css"
 mkdir -p "$WORK/.icons/Bibata-Modern-Ice/cursors"
 : > "$WORK/.icons/Bibata-Modern-Ice/cursors/left_ptr"
 
@@ -133,7 +134,8 @@ grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && o
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=false' "$DB" && ok "dock dock-fixed = false" || no "dock dock-fixed not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=true' "$DB" && ok "dock autohide = true" || no "dock autohide not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|intellihide=false' "$DB" && ok "dock intellihide = false" || no "dock intellihide not written"
-grep -qx 'org.gnome.shell.extensions.just-perfection|panel-corner-size=12' "$DB" && ok "topbar corner size = 12" || no "topbar corner size not written"
+grep -qx 'org.gnome.shell.extensions.just-perfection|panel-corner-size=12' "$DB" 2>/dev/null && no "dead panel-corner-size should not be written" || ok "dead panel-corner-size not written"
+grep -q 'spectre-desktop: panel top-gap' "$WORK/.themes/Orchis-Dark/gnome-shell/gnome-shell.css" 2>/dev/null && ok "panel top-gap CSS patched" || no "panel top-gap CSS not patched"
 
 echo "=== test-manage-gnome: dock pins ==="
 # Apply syncs dock-launchers.list to GNOME favorites.
@@ -210,9 +212,11 @@ sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.e
 if run check >/dev/null 2>&1; then no "check passed despite autohide drift"; else ok "check catches autohide drift"; fi
 sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=true/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after autohide restore"; else no "check failing after autohide restore"; fi
-sed -i 's/^org.gnome.shell.extensions.just-perfection|panel-corner-size=.*/org.gnome.shell.extensions.just-perfection|panel-corner-size=0/' "$DB"
+# Remove the top-gap marker, then check should fail.
+sed -i '/spectre-desktop: panel top-gap/d' "$WORK/.themes/Orchis-Dark/gnome-shell/gnome-shell.css"
 if run check >/dev/null 2>&1; then no "check passed despite corner drift"; else ok "check catches corner drift"; fi
-sed -i 's/^org.gnome.shell.extensions.just-perfection|panel-corner-size=.*/org.gnome.shell.extensions.just-perfection|panel-corner-size=12/' "$DB"
+# Restore by re-applying.
+run apply >/dev/null 2>&1
 if run check >/dev/null 2>&1; then ok "check passes after corner restore"; else no "check failing after corner restore"; fi
 
 echo "=== test-manage-gnome: dry run changes nothing ==="

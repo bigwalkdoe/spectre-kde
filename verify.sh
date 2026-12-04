@@ -1254,19 +1254,23 @@ else
 fi
 
 echo "--- gnome topbar: rounded corners ---"
-# Just Perfection exposes the rounded top-bar corner radius. This is independent
-# of dash-to-dock, so check it even when the dock extension is absent.
-TOPBAR_CORNER="$(gsettings get org.gnome.shell.extensions.just-perfection panel-corner-size 2>/dev/null || true)"
-case "$TOPBAR_CORNER" in
-  uint32\ *) TOPBAR_CORNER="${TOPBAR_CORNER#* }" ;;
-  \'*) TOPBAR_CORNER="${TOPBAR_CORNER#\'}"; TOPBAR_CORNER="${TOPBAR_CORNER%\'*}" ;;
-esac
-if [ -z "$TOPBAR_CORNER" ]; then
-  SKIP "gnome topbar: panel corner size (unreadable in this session)"
-elif [ "$TOPBAR_CORNER" = "12" ]; then
-  echo "PASS  gnome topbar: panel corner size = 12"
+# Just Perfection's panel-corner-size is a dead setting in 51.1 (in the schema
+# but never read). panelSetPosition(TOP) places the panel at (0,0), clipping the
+# top corners. The fix is a CSS top-gap override appended to the loaded user
+# theme by manage-gnome.sh. Check for the marker in the theme that user-theme
+# actually loads (~/.themes or ~/.local/share/themes).
+TOPBAR_MARKER="spectre-desktop: panel top-gap"
+TOPBAR_CSS=""
+for _t in "$HOME/.themes/Orchis-Dark/gnome-shell/gnome-shell.css" \
+          "$HOME/.local/share/themes/Orchis-Dark/gnome-shell/gnome-shell.css"; do
+  if [ -f "$_t" ]; then
+    if grep -q "$TOPBAR_MARKER" "$_t" 2>/dev/null; then TOPBAR_CSS="$_t"; break; fi
+  fi
+done
+if [ -n "$TOPBAR_CSS" ]; then
+  echo "PASS  gnome topbar: rounded corners (top-gap CSS present)"
 else
-  echo "FAIL  gnome topbar: panel corner size  (expected '12', got '$TOPBAR_CORNER')"
+  echo "FAIL  gnome topbar: rounded corners  (top-gap CSS missing from user theme)"
   FAILED=$((FAILED + 1))
 fi
 

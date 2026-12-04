@@ -54,7 +54,6 @@ BASELINE=(
 "org.gnome.desktop.interface|enable-hot-corners|false"
 "org.gnome.desktop.wm.preferences|button-layout|icon:minimize,maximize,close"
 "org.gnome.shell.extensions.user-theme|name|Orchis-Dark"
-"org.gnome.shell.extensions.just-perfection|panel-corner-size|12"
 
 # --- Security hardening -------------------------------------------------------
 # Screen lock (enabled + zero delay + idle activation), remote desktop off,
@@ -157,6 +156,64 @@ find_icon() {
         [ -d "$dir/$name" ] && { printf '%s\n' "$dir/$name"; return 0; }
     done
     return 1
+}
+
+# --- Panel corner rounding ----------------------------------------------------
+# Just Perfection's panelSetPosition(TOP) calls panelBox.set_position(0, 0),
+# placing the panel flush at the screen top so the top corners are clipped and
+# appear sharp (the bottom corners render rounded). panel-corner-size is a dead
+# setting in Just Perfection 51.1 (in the schema but never read). The reliable
+# fix is a CSS override on the loaded user theme that pushes the panel down a
+# few px so the top corners render. Idempotent via a marker comment.
+PANEL_CORNER_MARKER="spectre-desktop: panel top-gap"
+PANEL_CORNER_CSS='
+/* spectre-desktop: panel top-gap — Just Perfection sets panelBox position to
+   (0,0), clipping the top corners. Push the panel down so they render. */
+#panel { transform: translateY(3px) !important; }'
+
+patch_panel_corners() {
+    local theme css found=0
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would ensure panel top-gap CSS in Orchis-Dark user themes"
+        return 0
+    fi
+    # Patch every existing Orchis-Dark copy: user-theme loads from ~/.themes,
+    # but find_theme may also resolve ~/.local/share/themes. Patching all
+    # copies keeps the loaded theme and the mirror in sync.
+    for theme in "$HOME/.themes/Orchis-Dark" \
+                 "$HOME/.local/share/themes/Orchis-Dark"; do
+        css="$theme/gnome-shell/gnome-shell.css"
+        [ -f "$css" ] || continue
+        found=1
+        if grep -q "$PANEL_CORNER_MARKER" "$css" 2>/dev/null; then
+            continue
+        fi
+        printf '%s\n' "$PANEL_CORNER_CSS" >> "$css"
+        log_ok "patched panel top-gap CSS in $css"
+    done
+    if [ "$found" -eq 1 ]; then
+        return 0
+    fi
+    log_warn "Orchis-Dark user theme not found; cannot patch panel corners"
+}
+
+check_panel_corners() {
+    local theme css found=0 missing=0
+    for theme in "$HOME/.themes/Orchis-Dark" \
+                 "$HOME/.local/share/themes/Orchis-Dark"; do
+        css="$theme/gnome-shell/gnome-shell.css"
+        [ -f "$css" ] || continue
+        found=1
+        if ! grep -q "$PANEL_CORNER_MARKER" "$css" 2>/dev/null; then
+            missing=1
+            log_err "panel top-gap CSS missing from $css"
+        fi
+    done
+    if [ "$found" -eq 0 ]; then
+        log_warn "Orchis-Dark user theme not found; skipping panel corner check"
+        return 0
+    fi
+    [ "$missing" -eq 0 ]
 }
 
 # --- Commands ---------------------------------------------------------------
@@ -519,6 +576,7 @@ apply_all() {
     apply_extensions
     apply_autostart
     apply_flatpak
+    patch_panel_corners
     apply_wallpaper
     apply_clipboard_hygiene
     apply_dock
@@ -573,6 +631,7 @@ case "$cmd" in
         check_dock       || rc=1
         check_dock_pins  || rc=1
         check_lock_shortcut || rc=1
+        check_panel_corners || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
         ;;

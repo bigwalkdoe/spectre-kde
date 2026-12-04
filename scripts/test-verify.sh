@@ -114,21 +114,17 @@ lacks(){
 
 echo "=== test-verify: topbar corner check runs without dash-to-dock ==="
 NODOCK_HOME="$WORK/home-nodock"
-mkdir -p "$NODOCK_HOME/.config" "$WORK/nodock"
+mkdir -p "$NODOCK_HOME/.config" "$NODOCK_HOME/.themes/Orchis-Dark/gnome-shell" "$WORK/nodock"
 cp "$WORK/cfgok/"* "$WORK/nodock/" 2>/dev/null || true
-# Override only the corner key for this fixture; the dock keys are absent because
-# the dash-to-dock schema dir is not created under NODOCK_HOME.
-cat > "$WORK/nodock/gsettings" <<'STUB'
-#!/bin/sh
-if [ "$3" = "panel-corner-size" ]; then echo "12"; exit 0; fi
-exec "$WORK/cfgok/gsettings" "$@"
-STUB
-chmod +x "$WORK/nodock/gsettings"
+# The topbar corner check reads the user theme CSS, not gsettings. The dock keys
+# are absent because the dash-to-dock schema dir is not created under NODOCK_HOME.
+printf '/* spectre-desktop: panel top-gap */\n#panel { transform: translateY(3px) !important; }\n' \
+  > "$NODOCK_HOME/.themes/Orchis-Dark/gnome-shell/gnome-shell.css"
 OUT="$(PATH="$WORK/nodock:$PATH" HOME="$NODOCK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
-has "PASS  gnome topbar: panel corner size = 12" \
+has "PASS  gnome topbar: rounded corners (top-gap CSS present)" \
   "topbar corner reports PASS without dash-to-dock"
-lacks "SKIP  gnome topbar: panel corner size" \
-  "topbar corner not skipped without dash-to-dock"
+lacks "FAIL  gnome topbar: rounded corners" \
+  "topbar corner not failed without dash-to-dock"
 
 echo "=== test-verify: health checks that read a log ==="
 
@@ -291,7 +287,9 @@ esac'
 
 # fixture HOME/config
 CFGOK_HOME="$WORK/home-cfgok"
-mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel" "$CFGOK_HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
+mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel" "$CFGOK_HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas" "$CFGOK_HOME/.themes/Orchis-Dark/gnome-shell"
+printf '/* spectre-desktop: panel top-gap */\n#panel { transform: translateY(3px) !important; }\n' \
+  > "$CFGOK_HOME/.themes/Orchis-Dark/gnome-shell/gnome-shell.css"
 cat > "$CFGOK_HOME/.config/plasmashellrc" <<'RC'
 [PlasmaViews][Panel 10]
 alignment=132
@@ -342,8 +340,8 @@ has "PASS  gnome dock: dock autohide on" \
   "gnome dock autohide reports PASS"
 has "PASS  gnome dock: dock intellihide off" \
   "gnome dock intellihide reports PASS"
-has "PASS  gnome topbar: panel corner size = 12" \
-  "gnome topbar corner size reports PASS"
+has "PASS  gnome topbar: rounded corners (top-gap CSS present)" \
+  "gnome topbar corner reports PASS"
 
 has "PASS  gnome: screen lock enabled" \
   "gnome: screen lock enabled reports PASS"
