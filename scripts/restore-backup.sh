@@ -120,6 +120,19 @@ restore_backup() {
   fi
   command -v fc-cache >/dev/null 2>&1 && fc-cache -f >/dev/null 2>&1 || true
 
+  # dconf: GNOME app settings (Nautilus, Terminal, Text Editor, Software) are
+  # written via gsettings into ~/.config/dconf/user. Restore it as a block and
+  # bounce the dconf service so the restored values are what the session reads.
+  if [ -d "$BK/dconf" ]; then
+    mkdir -p "$HOME/.config/dconf"
+    cp -a "$BK/dconf/user" "$HOME/.config/dconf/user"
+    [ -n "$QUIET" ] || echo "  restored dconf/user (GNOME app settings)"
+  else
+    rm -f "$HOME/.config/dconf/user"
+    [ -n "$QUIET" ] || echo "  removed dconf/user (absent before this apply)"
+  fi
+  systemctl --user restart dconf.service >/dev/null 2>&1 || true
+
   # Wallpaper: apply.sh self-heals a missing vendored wallpaper. If the backup
   # recorded it as absent, we were the ones who installed it - remove it.
   if [ -f "$BK/wallpaper.state" ] && [ "$(cat "$BK/wallpaper.state")" = "absent" ]; then

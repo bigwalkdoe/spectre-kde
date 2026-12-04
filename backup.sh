@@ -59,6 +59,16 @@ if [ -f "$FCT" ]; then
   cp -a "$FCT" "$BK/fontconfig/"
 fi
 
+# dconf: GNOME app settings (Nautilus, GNOME Terminal, Text Editor, Software)
+# are written via gsettings and live in ~/.config/dconf/user. Back it up as a
+# directory block, like fontconfig, so the flat FILES/AFFECTED invariant stays
+# exact.
+DCONF="$HOME/.config/dconf/user"
+if [ -f "$DCONF" ]; then
+  mkdir -p "$BK/dconf"
+  cp -a "$DCONF" "$BK/dconf/user"
+fi
+
 # Pristine look-and-feel defaults (snapshotted BEFORE apply.sh runs the LNF
 # patch, so this is the exact undo for rollback.sh).
 LNFD="$HOME/.local/share/plasma/look-and-feel"
