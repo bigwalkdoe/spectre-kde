@@ -225,8 +225,8 @@ CHKR "dock height $((DK_EXP-8))..$((DK_EXP+8))px (target ~$DK_EXP from $DK_MULT)
 # layout.js runs it can still list panels that were just removed. Checking the
 # stale ones produced a false failure (and a needless rollback) on a correct
 # apply.
-echo "--- panel visibility (dodge windows) ---"
-EXP_VIS="${PANEL_VISIBILITY:-2}"
+echo "--- panel visibility (autohide) ---"
+EXP_VIS="${PANEL_VISIBILITY:-1}"
 LIVE_PIDS="$(printf '%s\n' "$PROBE" | sed -n 's/^panelids=//p' | tail -1 | tr ',' ' ')"
 DISK_PIDS="$(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]' "$CFG/plasmashellrc" 2>/dev/null \
             | grep -oE '[0-9]+' | sort -u | tr '\n' ' ' | sed 's/ $//')"
@@ -235,7 +235,7 @@ if [ -z "$LIVE_PIDS" ]; then
   FAILED=$((FAILED+1))
 else
   for pid in $LIVE_PIDS; do
-    CHK "panel $pid visibility = $EXP_VIS (dodge windows)" "$EXP_VIS" \
+    CHK "panel $pid visibility = $EXP_VIS (autohide)" "$EXP_VIS" \
       "$(kreadconfig6 --file plasmashellrc --group PlasmaViews --group "Panel $pid" --key panelVisibility 2>/dev/null || echo "(unset)")"
   done
   # Leftover on-disk sections for panels that no longer exist are Plasma's to
