@@ -138,6 +138,21 @@ You can also preview apply behavior without making changes:
 - Fix ownership/permissions for your user on the affected directories.
 - Re-run `./doctor.sh` before applying changes again.
 
+### 7. GNOME window shake every ~5 seconds
+
+**Symptoms**
+- The whole GNOME desktop visibly shakes/jitters at a steady ~5s cadence, with `meta_window_set_stack_position_no_sync` assertions in the journal.
+- Disabling every gnome-shell extension does not stop it.
+
+**What to do**
+- The cause is an external process polling the clipboard every 5s — commonly the third-party `ctxpane` MCP context daemon spawning `wl-paste`. It is not a shell extension, so extension toggles never help.
+- Confirm the spawner:
+  ```bash
+  ps -eo pid,ppid,comm,args | grep -E 'wl-paste|wl-copy|ctxpane' | grep -v grep
+  ```
+  A `wl-paste` process whose parent is `ctxpane` (or any non-shell daemon) is the culprit.
+- Remove or stop the offending daemon (e.g. `systemctl --user disable --now ctxpane`, remove its unit/binary, and drop its MCP entry from your client config). `scripts/diagnose-gnome-shake.sh` automates the attribution.
+
 ## Profiles and configuration helpers
 
 - **Profiles:** use `./scripts/manage-profile.sh list|show <name>|import <name>|export <name>|apply <name>` (profile names allow letters, digits, dot, underscore, hyphen). `./menu.sh` includes profile list/show-before-import and export flows.
