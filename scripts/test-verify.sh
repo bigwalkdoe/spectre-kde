@@ -324,6 +324,8 @@ has "PASS  gnome dock: dock autohide on" \
   "gnome dock autohide reports PASS"
 has "PASS  gnome dock: dock intellihide off" \
   "gnome dock intellihide reports PASS"
+has "PASS  no bogus non-numeric panel sections" \
+  "verify passes when all panel sections are numeric"
 
 has "PASS  gnome: screen lock enabled" \
   "gnome: screen lock enabled reports PASS"
@@ -491,6 +493,17 @@ has "SKIP  accessibility: some GNOME schemas unavailable" \
   "an unavailable high-contrast key reports SKIP, not FAIL"
 lacks "FAIL  accessibility: GNOME high-contrast" \
   "an unavailable high-contrast key is never reported as drift"
+
+# A non-numeric [PlasmaViews][Panel <name>] section (e.g. a leaked `--help` arg)
+# must FAIL so it can't silently break panel floating/autohide.
+BOGUS_HOME="$WORK/home-boguspanel"
+mkdir -p "$BOGUS_HOME/.config"
+cp "$CFGOK_HOME/.config/plasmashellrc" "$BOGUS_HOME/.config/plasmashellrc"
+cp "$CFGOK_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc" "$BOGUS_HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+printf '\n[PlasmaViews][Panel --help]\nfloating=1\n' >> "$BOGUS_HOME/.config/plasmashellrc"
+OUT="$(PATH="$WORK/cfgok:$PATH" HOME="$BOGUS_HOME" SPECTRE_DM_SERVICE="$WORK/cfgok/etc/systemd/system/display-manager.service" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
+has "FAIL  plasmashellrc has non-numeric panel section(s):" \
+  "a bogus non-numeric panel section reports FAIL"
 
 echo "--- result ---"
 if [ "$fails" -eq 0 ]; then

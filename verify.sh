@@ -247,6 +247,20 @@ else
   [ -z "$STALE" ] || echo "INFO  stale [PlasmaViews][Panel N] section(s) awaiting Plasma reap:$STALE"
 fi
 
+# ---- panels: no bogus non-numeric panel sections ---------------------------
+# A leaked CLI arg (e.g. `--help`) once created a [PlasmaViews][Panel --help]
+# section that broke panel floating/autohide until it was removed. Panel ids are
+# always numeric; any non-numeric section is stale garbage.
+BOGUS_PANELS="$(grep -oE '^\[PlasmaViews\]\[Panel [^]]+\]' "$CFG/plasmashellrc" 2>/dev/null \
+                | grep -vE 'Panel [0-9]+\]' || true)"
+if [ -n "$BOGUS_PANELS" ]; then
+  echo "FAIL  plasmashellrc has non-numeric panel section(s):"
+  printf '%s\n' "$BOGUS_PANELS" | sed 's/^/        /'
+  FAILED=$((FAILED + 1))
+else
+  echo "PASS  no bogus non-numeric panel sections"
+fi
+
 # ---- dock: centered + fit to content ---------------------------------------
 # layout.js sets dock.alignment = "center" and minimumLength/maximumLength = -1
 # on every apply, so this invariant has to hold by default. The scripting API
