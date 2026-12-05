@@ -55,11 +55,6 @@ mkdir -p "$WORK/.themes/Orchis-Dark/gtk-3.0"
 : > "$WORK/.themes/Orchis-Dark/gtk-3.0/gtk.css"
 mkdir -p "$WORK/.icons/Bibata-Modern-Ice/cursors"
 : > "$WORK/.icons/Bibata-Modern-Ice/cursors/left_ptr"
-# --- fake Just Perfection API.js so patch_panel_corners actually runs in tests ---
-mkdir -p "$WORK/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib"
-cat > "$WORK/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js" <<'API'
-    panelBox.set_position(topX, topY);
-API
 
 # --- fake dash-to-dock schema dir so apply_dock actually runs in tests ---
 mkdir -p "$WORK/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
@@ -138,8 +133,6 @@ grep -qx 'org.gnome.shell.extensions.dash-to-dock|multi-monitor=true' "$DB" && o
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|dock-fixed=false' "$DB" && ok "dock dock-fixed = false" || no "dock dock-fixed not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|autohide=true' "$DB" && ok "dock autohide = true" || no "dock autohide not written"
 grep -qx 'org.gnome.shell.extensions.dash-to-dock|intellihide=false' "$DB" && ok "dock intellihide = false" || no "dock intellihide not written"
-grep -qx 'org.gnome.shell.extensions.just-perfection|panel-corner-size=12' "$DB" 2>/dev/null && no "dead panel-corner-size should not be written" || ok "dead panel-corner-size not written"
-grep -q 'spectre-desktop: top-gap' "$WORK/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js" 2>/dev/null && ok "panel top-gap patch applied" || no "panel top-gap patch not applied"
 
 echo "=== test-manage-gnome: dock pins ==="
 # Apply syncs dock-launchers.list to GNOME favorites.
@@ -216,12 +209,6 @@ sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.e
 if run check >/dev/null 2>&1; then no "check passed despite autohide drift"; else ok "check catches autohide drift"; fi
 sed -i 's/^org.gnome.shell.extensions.dash-to-dock|autohide=.*/org.gnome.shell.extensions.dash-to-dock|autohide=true/' "$DB"
 if run check >/dev/null 2>&1; then ok "check passes after autohide restore"; else no "check failing after autohide restore"; fi
-# Revert the top-gap patch, then check should fail.
-sed -i 's|panelBox.set_position(topX, topY + 3); // spectre-desktop: top-gap|panelBox.set_position(topX, topY);|' "$WORK/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js"
-if run check >/dev/null 2>&1; then no "check passed despite corner drift"; else ok "check catches corner drift"; fi
-# Restore by re-applying.
-run apply >/dev/null 2>&1
-if run check >/dev/null 2>&1; then ok "check passes after corner restore"; else no "check failing after corner restore"; fi
 
 echo "=== test-manage-gnome: blur panel frosted + rounded ==="
 grep -qx 'org.gnome.shell.extensions.blur-my-shell.panel|override-background=true' "$DB" && ok "blur panel override-background = true" || no "blur panel override-background not written"

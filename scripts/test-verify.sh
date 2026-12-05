@@ -112,20 +112,6 @@ lacks(){
   esac
 }
 
-echo "=== test-verify: topbar corner check runs without dash-to-dock ==="
-NODOCK_HOME="$WORK/home-nodock"
-mkdir -p "$NODOCK_HOME/.config" "$NODOCK_HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib" "$WORK/nodock"
-cp "$WORK/cfgok/"* "$WORK/nodock/" 2>/dev/null || true
-# The topbar corner check reads the Just Perfection API.js, not gsettings. The
-# dock keys are absent because the dash-to-dock schema dir is not created.
-printf '// spectre-desktop: top-gap\npanelBox.set_position(topX, topY + 3);\n' \
-  > "$NODOCK_HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js"
-OUT="$(PATH="$WORK/nodock:$PATH" HOME="$NODOCK_HOME" bash "$ROOT/verify.sh" --no-health 2>&1)" || true
-has "PASS  gnome topbar: rounded corners (top-gap patch present)" \
-  "topbar corner reports PASS without dash-to-dock"
-lacks "FAIL  gnome topbar: rounded corners" \
-  "topbar corner not failed without dash-to-dock"
-
 echo "=== test-verify: health checks that read a log ==="
 
 # A journal that reads fine and has nothing wrong with it. The crash-line count
@@ -287,9 +273,7 @@ esac'
 
 # fixture HOME/config
 CFGOK_HOME="$WORK/home-cfgok"
-mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel" "$CFGOK_HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas" "$CFGOK_HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib"
-printf '// spectre-desktop: top-gap\npanelBox.set_position(topX, topY + 3);\n' \
-  > "$CFGOK_HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js"
+mkdir -p "$CFGOK_HOME/.config" "$CFGOK_HOME/.local/share/plasma/look-and-feel" "$CFGOK_HOME/.local/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com/schemas"
 cat > "$CFGOK_HOME/.config/plasmashellrc" <<'RC'
 [PlasmaViews][Panel 10]
 alignment=132
@@ -340,8 +324,6 @@ has "PASS  gnome dock: dock autohide on" \
   "gnome dock autohide reports PASS"
 has "PASS  gnome dock: dock intellihide off" \
   "gnome dock intellihide reports PASS"
-has "PASS  gnome topbar: rounded corners (top-gap patch present)" \
-  "gnome topbar corner reports PASS"
 
 has "PASS  gnome: screen lock enabled" \
   "gnome: screen lock enabled reports PASS"

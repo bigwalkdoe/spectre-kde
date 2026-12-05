@@ -158,66 +158,6 @@ find_icon() {
     return 1
 }
 
-# --- Panel corner rounding ----------------------------------------------------
-# Just Perfection's panelSetPosition(TOP) calls panelBox.set_position(0, 0),
-# placing the panel flush at the screen top so the top corners are clipped and
-# appear sharp (the bottom corners render rounded). panel-corner-size is a dead
-# setting in Just Perfection 51.1 (in the schema but never read). The reliable
-# fix is to patch API.js so the TOP case offsets y by 3px. Idempotent via a
-# marker comment. Needs root (system extension file).
-PANEL_GAP_MARKER="spectre-desktop: top-gap"
-PANEL_GAP_SED='s/panelBox.set_position(topX, topY);/panelBox.set_position(topX, topY + 3); \/\/ spectre-desktop: top-gap/'
-
-# Find the Just Perfection API.js (user install preferred, then system).
-find_jp_api() {
-    local f
-    for f in "$HOME/.local/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js" \
-             /usr/share/gnome-shell/extensions/just-perfection-desktop@just-perfection/lib/API.js; do
-        [ -f "$f" ] && { printf '%s\n' "$f"; return 0; }
-    done
-    return 1
-}
-
-patch_panel_corners() {
-    local api
-    api="$(find_jp_api || true)"
-    if [ -z "$api" ]; then
-        log_warn "Just Perfection API.js not found; cannot patch panel corners"
-        return 0
-    fi
-    if [ "$DRY_RUN" = 1 ]; then
-        echo "would ensure panel top-gap patch in $api"
-        return 0
-    fi
-    if grep -q "$PANEL_GAP_MARKER" "$api" 2>/dev/null; then
-        log_ok "panel top-gap patch already present"
-        return 0
-    fi
-    if [ -w "$api" ]; then
-        sed -i "$PANEL_GAP_SED" "$api" && log_ok "patched panel top-gap in $api" \
-            || log_warn "could not patch $api"
-    elif command -v sudo >/dev/null 2>&1; then
-        sudo sed -i "$PANEL_GAP_SED" "$api" && log_ok "patched panel top-gap in $api (sudo)" \
-            || log_warn "could not patch $api (sudo)"
-    else
-        log_warn "$api not writable and sudo unavailable; cannot patch panel corners"
-    fi
-}
-
-check_panel_corners() {
-    local api
-    api="$(find_jp_api || true)"
-    if [ -z "$api" ]; then
-        log_warn "Just Perfection API.js not found; skipping panel corner check"
-        return 0
-    fi
-    if grep -q "$PANEL_GAP_MARKER" "$api" 2>/dev/null; then
-        return 0
-    fi
-    log_err "panel top-gap patch missing from $api"
-    return 1
-}
-
 # --- Panel frosted + rounded (Blur My Shell) ----------------------------------
 # Blur My Shell's panel effect overrides the theme's #panel background and, with
 # corner-radius 0 (its default), forces square corners -- which is why the top
@@ -619,7 +559,6 @@ apply_all() {
     apply_extensions
     apply_autostart
     apply_flatpak
-    patch_panel_corners
     apply_panel_blur
     apply_wallpaper
     apply_clipboard_hygiene
@@ -675,7 +614,6 @@ case "$cmd" in
         check_dock       || rc=1
         check_dock_pins  || rc=1
         check_lock_shortcut || rc=1
-        check_panel_corners || rc=1
         check_panel_blur || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
