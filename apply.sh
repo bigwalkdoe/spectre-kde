@@ -6,6 +6,7 @@
 #   native scripting layout -> wallpaper -> verification.
 # On failure before completion, the backup is restored automatically.
 # Usage: ./apply.sh [--light|--dark] [--quick] [--dry-run] [--validate] [--no-sudo]
+# Default mode is dark (--dark); pass --light for the light look.
 set -u
 ROOT="$(cd "$(dirname "$0")" && pwd)" && cd "$ROOT" || exit 1
 
@@ -28,7 +29,7 @@ for arg in "$@"; do
     *) echo "usage: $0 [--light|--dark] [--quick] [--dry-run] [--validate] [--no-sudo]"; exit 2 ;;
   esac
 done
-MODE="${MODE:---light}"
+MODE="${MODE:---dark}"
 case "$MODE" in
   --light) LNF=Orchis; LNF_PKG="com.github.vinceliuice.Orchis";       COLORS=Orchis;      ICONS=FairyWren_Light; CURSOR=Bibata-Modern-Ice; SFX="light" ;;
   --dark)  LNF=Orchis-dark; LNF_PKG="com.github.vinceliuice.Orchis-dark"; COLORS=OrchisDark;  ICONS=FairyWren_Dark;  CURSOR=Bibata-Modern-Ice; SFX="dark" ;;
