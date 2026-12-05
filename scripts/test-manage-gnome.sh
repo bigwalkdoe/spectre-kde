@@ -223,6 +223,15 @@ if run check >/dev/null 2>&1; then no "check passed despite corner drift"; else 
 run apply >/dev/null 2>&1
 if run check >/dev/null 2>&1; then ok "check passes after corner restore"; else no "check failing after corner restore"; fi
 
+echo "=== test-manage-gnome: blur panel frosted + rounded ==="
+grep -qx 'org.gnome.shell.extensions.blur-my-shell.panel|override-background=true' "$DB" && ok "blur panel override-background = true" || no "blur panel override-background not written"
+grep -qx 'org.gnome.shell.extensions.blur-my-shell.panel|corner-radius=9999' "$DB" && ok "blur panel corner-radius = 9999" || no "blur panel corner-radius not written"
+# Flip corner-radius to 0 (Blur's square-corner default), check should fail, then restore.
+sed -i 's/^org.gnome.shell.extensions.blur-my-shell.panel|corner-radius=.*/org.gnome.shell.extensions.blur-my-shell.panel|corner-radius=0/' "$DB"
+if run check >/dev/null 2>&1; then no "check passed despite blur corner-radius drift"; else ok "check catches blur corner-radius drift"; fi
+run apply >/dev/null 2>&1
+if run check >/dev/null 2>&1; then ok "check passes after blur restore"; else no "check failing after blur restore"; fi
+
 echo "=== test-manage-gnome: dry run changes nothing ==="
 BEFORE="$(cksum < "$DB")"
 run apply --dry-run >/dev/null 2>&1

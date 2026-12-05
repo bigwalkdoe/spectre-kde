@@ -218,6 +218,47 @@ check_panel_corners() {
     return 1
 }
 
+# --- Panel frosted + rounded (Blur My Shell) ----------------------------------
+# Blur My Shell's panel effect overrides the theme's #panel background and, with
+# corner-radius 0 (its default), forces square corners -- which is why the top
+# bar renders rectangular even though the Orchis theme sets border-radius: 9999px.
+# To keep the frosted look AND rounded corners, override-background must be true
+# and corner-radius a large pill value. The schema lives inside the extension, so
+# warn-and-skip when blur-my-shell is not installed.
+BLUR_PANEL_SCHEMA="org.gnome.shell.extensions.blur-my-shell.panel"
+BLUR_PANEL_RADIUS="9999"
+
+blur_panel_available() {
+    gsettings list-keys "$BLUR_PANEL_SCHEMA" >/dev/null 2>&1
+}
+
+apply_panel_blur() {
+    if ! blur_panel_available; then
+        log_warn "blur-my-shell panel schema unavailable; skipping panel blur"
+        return 0
+    fi
+    if [ "$DRY_RUN" = 1 ]; then
+        echo "would set blur panel override-background=true corner-radius=$BLUR_PANEL_RADIUS"
+        return 0
+    fi
+    if gsettings set "$BLUR_PANEL_SCHEMA" override-background true 2>/dev/null \
+       && gsettings set "$BLUR_PANEL_SCHEMA" corner-radius "$BLUR_PANEL_RADIUS" 2>/dev/null; then
+        log_ok "blur panel: frosted + rounded (corner-radius=$BLUR_PANEL_RADIUS)"
+    else
+        log_warn "could not set blur panel frosted/rounded"
+    fi
+}
+
+check_panel_blur() {
+    blur_panel_available || return 0
+    local drift=0 have
+    have="$(gnorm "$(gget "$BLUR_PANEL_SCHEMA" override-background)")"
+    [ "$have" = "true" ] || { log_err "drift: blur panel override-background = '${have:-unset}' (want 'true')"; drift=$((drift + 1)); }
+    have="$(gnorm "$(gget "$BLUR_PANEL_SCHEMA" corner-radius)")"
+    [ "$have" = "$BLUR_PANEL_RADIUS" ] || { log_err "drift: blur panel corner-radius = '${have:-unset}' (want '$BLUR_PANEL_RADIUS')"; drift=$((drift + 1)); }
+    return "$([ "$drift" -eq 0 ] && echo 0 || echo 1)"
+}
+
 # --- Commands ---------------------------------------------------------------
 apply_baseline() {
     local spec schema key want
@@ -579,6 +620,7 @@ apply_all() {
     apply_autostart
     apply_flatpak
     patch_panel_corners
+    apply_panel_blur
     apply_wallpaper
     apply_clipboard_hygiene
     apply_dock
@@ -634,6 +676,7 @@ case "$cmd" in
         check_dock_pins  || rc=1
         check_lock_shortcut || rc=1
         check_panel_corners || rc=1
+        check_panel_blur || rc=1
         if [ "$rc" -eq 0 ]; then log_ok "GNOME baseline matches"; else log_err "GNOME baseline drift detected"; fi
         exit "$rc"
         ;;

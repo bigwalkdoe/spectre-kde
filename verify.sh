@@ -1271,6 +1271,41 @@ else
   FAILED=$((FAILED + 1))
 fi
 
+echo "--- gnome topbar: frosted + rounded (blur panel) ---"
+# Blur My Shell's panel effect overrides the theme's #panel background and, with
+# corner-radius 0 (default), forces square corners -- so the bar looks rectangular
+# even though the theme sets border-radius: 9999px. The fix (manage-gnome.sh
+# apply_panel_blur) sets override-background=true and corner-radius=9999. Skip
+# cleanly when the blur-my-shell schema is unavailable.
+BLUR_PANEL_SCHEMA="org.gnome.shell.extensions.blur-my-shell.panel"
+if gsettings list-keys "$BLUR_PANEL_SCHEMA" >/dev/null 2>&1; then
+  _bp_have(){
+    local raw; raw="$(gsettings get "$BLUR_PANEL_SCHEMA" "$1" 2>/dev/null || true)"
+    case "$raw" in
+      \'*) raw="${raw#\'}"; raw="${raw%\'*}" ;;
+      *)   raw="${raw#* }" ;;
+    esac
+    printf '%s\n' "$raw"
+  }
+  _bp="$(_bp_have override-background)"
+  if [ "$_bp" = "true" ]; then
+    echo "PASS  gnome topbar: blur panel override-background = true"
+  else
+    echo "FAIL  gnome topbar: blur panel override-background  (expected 'true', got '$_bp')"
+    FAILED=$((FAILED + 1))
+  fi
+  _br="$(_bp_have corner-radius)"
+  if [ "$_br" = "9999" ]; then
+    echo "PASS  gnome topbar: blur panel corner-radius = 9999 (rounded)"
+  else
+    echo "FAIL  gnome topbar: blur panel corner-radius  (expected '9999', got '$_br')"
+    FAILED=$((FAILED + 1))
+  fi
+  unset _bp _br
+else
+  SKIP "gnome topbar frosted+rounded (blur-my-shell not installed)"
+fi
+
 echo "--- gnome dock: multi-monitor taskbar ---"
 # dash-to-dock settings live under its own schema dir; without it gsettings
 # can't resolve the schema. Check the dock shows on all monitors so running
